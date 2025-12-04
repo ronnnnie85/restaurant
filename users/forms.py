@@ -105,6 +105,7 @@ class UserProfileExtraForm(forms.ModelForm):
         widgets = {
             "address": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
             "city": forms.TextInput(attrs={"class": "form-control"}),
+            "postal_code": forms.TextInput(attrs={"class": "form-control"}),
             "newsletter_subscription": forms.CheckboxInput(
                 attrs={"class": "form-check-input"}
             ),

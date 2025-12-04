@@ -18,7 +18,7 @@ from .forms import (
 class RegisterView(CreateView):
     form_class = CustomUserCreationForm
     template_name = "users/register.html"
-    success_url = reverse_lazy("users:profile")
+    success_url = reverse_lazy("users:profile_view")
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -32,7 +32,7 @@ class ProfileView(LoginRequiredMixin, UpdateView):
     model = UserProfile
     form_class = UserProfileExtraForm
     template_name = "users/profile.html"
-    success_url = reverse_lazy("users:profile")
+    success_url = reverse_lazy("users:profile_view")
 
     def get_object(self):
         profile, created = UserProfile.objects.get_or_create(user=self.request.user)
@@ -56,7 +56,7 @@ class ProfileView(LoginRequiredMixin, UpdateView):
 class ChangePasswordView(LoginRequiredMixin, FormView):
     template_name = "users/change_password.html"
     form_class = PasswordChangeCustomForm
-    success_url = reverse_lazy("users:profile")
+    success_url = reverse_lazy("users:profile_view")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -161,7 +161,7 @@ class ProfileUpdateView(LoginRequiredMixin, TemplateView):
             user_form.save()
             profile_form.save()
             messages.success(request, "Профиль успешно обновлен!")
-            return redirect("users:profile")
+            return redirect("users:profile_view")
 
         context = self.get_context_data(user_form=user_form, profile_form=profile_form)
         return self.render_to_response(context)
