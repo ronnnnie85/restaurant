@@ -35,6 +35,8 @@ class ReservationForm(forms.ModelForm):
 
     class Meta:
         model = Reservation
+        # В модель сохраняются только эти поля,
+        # table и reservation_datetime задаём вручную в save()
         fields = ("guests", "special_requests")
         widgets = {
             "guests": forms.NumberInput(
@@ -44,7 +46,7 @@ class ReservationForm(forms.ModelForm):
                 attrs={
                     "class": "form-control",
                     "rows": 3,
-                    "placeholder": "Особые пожелания...",
+                    "placeholder": "Особые пожелания.",
                 }
             ),
         }
@@ -64,6 +66,7 @@ class ReservationForm(forms.ModelForm):
         self.reservation_time = kwargs.pop("reservation_time", None)
         super().__init__(*args, **kwargs)
 
+        # Если пришли параметры из availability — подставляем столик и скрываем select
         if self.table_id and self.reservation_date and self.reservation_time:
             try:
                 table = Table.objects.get(id=self.table_id, is_active=True)
@@ -85,13 +88,16 @@ class ReservationForm(forms.ModelForm):
                 timezone.datetime.combine(reservation_date, reservation_time)
             )
 
+            # Дата/время должны быть в будущем
             if reservation_datetime <= timezone.now():
                 raise ValidationError("Дата бронирования должна быть в будущем!")
 
+            # Часы работы ресторана
             hour = reservation_datetime.hour
             if hour < 12 or hour >= 23:
                 raise ValidationError("Ресторан работает с 12:00 до 23:00")
 
+            # Проверка вместимости столика
             if guests:
                 if guests < table.min_guests:
                     raise ValidationError(
@@ -102,6 +108,7 @@ class ReservationForm(forms.ModelForm):
                         f"Максимальное количество гостей: {table.max_guests}"
                     )
 
+            # Проверка на конфликтующие бронирования
             conflicting_reservations = Reservation.objects.filter(
                 table=table,
                 reservation_datetime=reservation_datetime,
@@ -111,6 +118,7 @@ class ReservationForm(forms.ModelForm):
             if conflicting_reservations:
                 raise ValidationError("Этот стол уже забронирован на выбранное время!")
 
+            # Сохраняем рассчитанное значение для использования в save()
             cleaned_data["reservation_datetime"] = reservation_datetime
 
         return cleaned_data
@@ -118,9 +126,17 @@ class ReservationForm(forms.ModelForm):
     def save(self, commit=True):
         """Сохранение бронирования."""
         reservation = super().save(commit=False)
+
+        # Привязываем пользователя
         if self.user:
             reservation.user = self.user
+
+        # ВАЖНО: сохраняем столик из формы
+        reservation.table = self.cleaned_data["table"]
+
+        # И дату/время из рассчитанного поля
         reservation.reservation_datetime = self.cleaned_data["reservation_datetime"]
+
         if commit:
             reservation.save()
         return reservation

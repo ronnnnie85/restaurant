@@ -28,10 +28,9 @@
                                 <select name="status" class="form-select">
                                     <option value="">Все</option>
                                     {% for code, name in status_choices %}
-                                        <option value="{{ code }}"
-                                            {% if request.GET.status == code %}selected{% endif %}>
-                                            {{ name }}
-                                        </option>
+                                    <option value="{{ code }}" {% if status_filter == code %} selected{% endif %}>
+                                        {{ name }}
+                                    </option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -85,129 +84,135 @@
         <!-- Список бронирований -->
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Список бронирований</h5>
+                <h5 class="mb-0">
+                    {% if is_staff_view %}
+                    Все бронирования
+                    {% else %}
+                    Мои бронирования
+                    {% endif %}
+                </h5>
             </div>
             <div class="card-body p-0">
                 {% if reservations %}
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Дата и время</th>
-                                    <th>Столик</th>
-                                    <th>Гостей</th>
-                                    <th>Статус</th>
-                                    <th>Действия</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for reservation in reservations %}
-                                    <tr>
-                                        <td>
-                                            <strong>
-                                                {{ reservation.reservation_datetime|date:"d.m.Y H:i" }}
-                                            </strong>
-                                            <div class="small text-muted">
-                                                {{ reservation.get_time_until }}
-                                            </div>
-                                        </td>
-                                        <td>
-                                            №{{ reservation.table.number }}
-                                            <div class="small text-muted">
-                                                {{ reservation.table.get_zone_display }}
-                                            </div>
-                                        </td>
-                                        <td>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Столик</th>
+                            <th>Гостей</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for reservation in reservations %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ reservation.reservation_datetime|date:"d.m.Y H:i" }}
+                                </strong>
+                                <div class="small text-muted">
+                                    {{ reservation.get_time_until }}
+                                </div>
+                            </td>
+                            <td>
+                                №{{ reservation.table.number }}
+                                <div class="small text-muted">
+                                    {{ reservation.table.get_zone_display }}
+                                </div>
+                            </td>
+                            <td>
                                             <span class="badge bg-info">
                                                 {{ reservation.guests }}
                                             </span>
-                                        </td>
-                                        <td>
-                                            <!-- Цвет берём из STATUS_COLORS через фильтр get_item -->
-                                            <span class="badge bg-{{ STATUS_COLORS|get_item:reservation.status }}">
+                            </td>
+                            <td>
+                                <!-- Цвет берём из STATUS_COLORS через фильтр get_item -->
+                                <span class="badge bg-{{ reservation.get_status_color }}">
                                                 {{ reservation.get_status_display }}
                                             </span>
-                                            {% if reservation.can_be_cancelled %}
-                                                <div class="small text-muted mt-1">
-                                                    Можно отменить до
-                                                    {{ reservation.get_cancellation_deadline|date:"d.m.Y H:i" }}
-                                                </div>
-                                            {% endif %}
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="{% url 'reservations:detail' reservation.id %}"
-                                                   class="btn btn-sm btn-outline-primary"
-                                                   title="Подробнее">
-                                                    <i class="bi bi-eye"></i>
-                                                </a>
-                                                {% if reservation.can_be_cancelled %}
-                                                    <a href="{% url 'reservations:cancel' reservation.id %}"
-                                                       class="btn btn-sm btn-outline-danger"
-                                                       title="Отменить">
-                                                        <i class="bi bi-x-circle"></i>
-                                                    </a>
-                                                {% endif %}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {% if page_obj.has_other_pages %}
-                        <div class="card-footer">
-                            <nav aria-label="Навигация по страницам">
-                                <ul class="pagination justify-content-center mb-0">
-                                    {% if page_obj.has_previous %}
-                                        <li class="page-item">
-                                            <a class="page-link"
-                                               href="?page={{ page_obj.previous_page_number }}">
-                                                <i class="bi bi-chevron-left"></i>
-                                            </a>
-                                        </li>
+                                {% if reservation.can_be_cancelled %}
+                                <div class="small text-muted mt-1">
+                                    Можно отменить до
+                                    {{ reservation.get_cancellation_deadline|date:"d.m.Y H:i" }}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'reservations:detail' reservation.id %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Подробнее">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if reservation.can_be_cancelled %}
+                                    <a href="{% url 'reservations:cancel' reservation.id %}"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Отменить">
+                                        <i class="bi bi-x-circle"></i>
+                                    </a>
                                     {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
 
-                                    {% for num in page_obj.paginator.page_range %}
-                                        {% if page_obj.number == num %}
-                                            <li class="page-item active">
-                                                <span class="page-link">{{ num }}</span>
-                                            </li>
-                                        {% elif num > page_obj.number|add:'-3'
-                                              and num < page_obj.number|add:'3' %}
-                                            <li class="page-item">
-                                                <a class="page-link"
-                                                   href="?page={{ num }}">{{ num }}</a>
-                                            </li>
-                                        {% endif %}
-                                    {% endfor %}
+                {% if page_obj.has_other_pages %}
+                <div class="card-footer">
+                    <nav aria-label="Навигация по страницам">
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
 
-                                    {% if page_obj.has_next %}
-                                        <li class="page-item">
-                                            <a class="page-link"
-                                               href="?page={{ page_obj.next_page_number }}">
-                                                <i class="bi bi-chevron-right"></i>
-                                            </a>
-                                        </li>
-                                    {% endif %}
-                                </ul>
-                            </nav>
-                        </div>
-                    {% endif %}
+                            {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > page_obj.number|add:'-3'
+                            and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ page_obj.next_page_number }}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
                 {% else %}
-                    <div class="text-center py-5">
-                        <i class="bi bi-clipboard-x fs-1 text-muted mb-3 d-block"></i>
-                        <h4>У вас пока нет бронирований</h4>
-                        <p class="text-muted mb-4">
-                            Самое время забронировать столик в ресторане "Гурман"
-                        </p>
-                        <a href="{% url 'restaurant:availability' %}"
-                           class="btn btn-primary">
-                            <i class="bi bi-calendar-plus me-1"></i>
-                            Забронировать столик
-                        </a>
-                    </div>
+                <div class="text-center py-5">
+                    <i class="bi bi-clipboard-x fs-1 text-muted mb-3 d-block"></i>
+                    <h4>У вас пока нет бронирований</h4>
+                    <p class="text-muted mb-4">
+                        Самое время забронировать столик в ресторане "Гурман"
+                    </p>
+                    <a href="{% url 'restaurant:availability' %}"
+                       class="btn btn-primary">
+                        <i class="bi bi-calendar-plus me-1"></i>
+                        Забронировать столик
+                    </a>
+                </div>
                 {% endif %}
             </div>
         </div>

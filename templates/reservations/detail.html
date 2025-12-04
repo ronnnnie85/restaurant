@@ -20,7 +20,7 @@
                             {{ reservation.get_status_display }}
                         </span>
                     </div>
-                    
+
                     <div class="card-body">
                         <!-- Основная информация -->
                         <div class="row mb-4">
@@ -35,7 +35,7 @@
                                     <li class="mb-2">
                                         <i class="bi bi-table text-primary me-2"></i>
                                         <strong>Столик:</strong><br>
-                                        №{{ reservation.table.number }} 
+                                        №{{ reservation.table.number }}
                                         ({{ reservation.table.get_zone_display }})
                                     </li>
                                     <li class="mb-2">
@@ -71,7 +71,7 @@
                                 </ul>
                             </div>
                         </div>
-                        
+
                         <!-- Особые пожелания -->
                         {% if reservation.special_requests %}
                         <div class="mb-4">
@@ -83,7 +83,7 @@
                             </div>
                         </div>
                         {% endif %}
-                        
+
                         <!-- Дополнительная информация -->
                         <div class="row">
                             <div class="col-md-6">
@@ -123,7 +123,7 @@
                                             {% if reservation.can_be_cancelled %}
                                             <li class="mb-2 text-success">
                                                 <i class="bi bi-check-circle me-2"></i>
-                                                Можно отменить до 
+                                                Можно отменить до
                                                 {{ reservation.get_cancellation_deadline|date:"H:i" }}
                                             </li>
                                             {% else %}
@@ -146,21 +146,31 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="card-footer">
                         <div class="d-flex justify-content-between">
                             <a href="{% url 'reservations:my_reservations' %}" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-left me-1"></i> Назад к списку
                             </a>
-                            
+
                             <div class="btn-group">
                                 {% if can_cancel %}
-                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" 
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal"
                                         data-bs-target="#cancelModal">
                                     <i class="bi bi-x-circle me-1"></i> Отменить бронирование
                                 </button>
                                 {% endif %}
-                                
+
+                                {# Кнопка подтверждения — только для персонала и только в статусе pending #}
+                                {% if can_confirm %}
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" name="confirm" class="btn btn-success">
+                                        <i class="bi bi-check-circle me-1"></i> Подтвердить
+                                    </button>
+                                </form>
+                                {% endif %}
+
                                 {% if reservation.status == 'confirmed' and reservation.is_upcoming %}
                                 <a href="#" class="btn btn-outline-primary" onclick="window.print()">
                                     <i class="bi bi-printer me-1"></i> Распечатать
@@ -169,8 +179,9 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
-                
+
                 <!-- QR код для быстрого доступа -->
                 {% if reservation.status == 'confirmed' %}
                 <div class="card mt-4">
@@ -209,7 +220,7 @@
                         <i class="bi bi-exclamation-triangle me-2"></i>
                         После отмены восстановить бронирование будет невозможно.
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">
                             Причина отмены (необязательно):
@@ -238,19 +249,19 @@
 <!-- Библиотека для генерации QR-кода -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Генерация QR-кода
         const qrContainer = document.getElementById('qrcode');
         if (qrContainer) {
             const qrData = `Бронирование #{{ reservation.id }}\nРесторан "Гурман"\nСтолик: {{ reservation.table.number }}\nДата: {{ reservation.get_formatted_datetime }}\nГостей: {{ reservation.guests }}`;
-            
+
             QRCode.toCanvas(qrContainer, qrData, {
                 width: 128,
                 height: 128,
                 colorDark: "#000000",
                 colorLight: "#ffffff",
                 correctLevel: QRCode.CorrectLevel.H
-            }, function(error) {
+            }, function (error) {
                 if (error) {
                     console.error(error);
                     qrContainer.innerHTML = '<div class="alert alert-warning">Не удалось сгенерировать QR-код</div>';

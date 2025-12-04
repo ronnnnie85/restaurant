@@ -24,19 +24,28 @@ class HomeView(TemplateView):
                 opening_hours="12:00 - 23:00",
             )
 
-        # Категории меню
+        # Категории меню (несколько для блока на главной)
         categories = MenuCategory.objects.filter(is_active=True).order_by("order")[:3]
         if not categories.exists():
             categories = []
 
-        # Столики
+        # Столики (несколько для превью)
         tables = Table.objects.filter(is_active=True).order_by("zone")[:4]
         if not tables.exists():
             tables = []
 
+        # 🔥 Популярные блюда на главной:
+        # только доступные блюда с КАРТИНКОЙ, как на странице меню
+        featured_items = (
+            MenuItem.objects.filter(is_available=True, image__isnull=False)
+            .select_related("category")
+            .order_by("?")[:6]  # случайные 6, в шаблоне всё равно берётся slice ":3"
+        )
+
         context["restaurant_info"] = restaurant_info
         context["categories"] = categories
         context["tables"] = tables
+        context["featured_items"] = featured_items
         return context
 
 
@@ -148,7 +157,7 @@ class MenuView(TemplateView):
                 category.available_items = items
                 categories_with_items.append(category)
 
-        # Получаем все блюда с изображениями
+        # Популярные блюда с картинками для страницы меню
         featured_items = MenuItem.objects.filter(
             is_available=True, image__isnull=False
         ).order_by("?")[:6]
