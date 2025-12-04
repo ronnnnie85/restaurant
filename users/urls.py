@@ -19,15 +19,15 @@ urlpatterns = [
         name="logout",
     ),
     path("register/", views.RegisterView.as_view(), name="register"),
-
     # Исправляем ссылки на CBV
     path("profile/", views.ProfileUpdateView.as_view(), name="profile"),
     path("profile/view/", views.ProfileView.as_view(), name="profile_view"),
-    path("profile/password/", views.ChangePasswordView.as_view(), name="change_password"),
+    path(
+        "profile/password/", views.ChangePasswordView.as_view(), name="change_password"
+    ),
     path("reservations/", views.UserReservationsView.as_view(), name="my_reservations"),
     path("dashboard/", views.UserDashboardView.as_view(), name="dashboard"),
     path("contact/", views.ContactView.as_view(), name="contact"),
-
     # Сброс пароля
     path(
         "password-reset/",

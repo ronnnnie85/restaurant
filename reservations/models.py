@@ -13,67 +13,67 @@ class Reservation(models.Model):
     """Модель бронирования столика."""
 
     STATUS_CHOICES = [
-        ('pending', 'Ожидание подтверждения'),
-        ('confirmed', 'Подтверждено'),
-        ('cancelled', 'Отменено'),
-        ('completed', 'Завершено'),
+        ("pending", "Ожидание подтверждения"),
+        ("confirmed", "Подтверждено"),
+        ("cancelled", "Отменено"),
+        ("completed", "Завершено"),
     ]
 
     user = models.ForeignKey(
         User,
-        verbose_name='Пользователь',
-        help_text='Пользователь, создавший бронирование',
+        verbose_name="Пользователь",
+        help_text="Пользователь, создавший бронирование",
         on_delete=models.CASCADE,
-        related_name='reservations'
+        related_name="reservations",
     )
     table = models.ForeignKey(
         Table,
-        verbose_name='Столик',
-        help_text='Забронированный столик',
+        verbose_name="Столик",
+        help_text="Забронированный столик",
         on_delete=models.CASCADE,
-        related_name='reservations'
+        related_name="reservations",
     )
     reservation_datetime = models.DateTimeField(
-        verbose_name='Дата и время бронирования',
-        help_text='Дата и время, на которые забронирован столик'
+        verbose_name="Дата и время бронирования",
+        help_text="Дата и время, на которые забронирован столик",
     )
     guests = models.PositiveIntegerField(
-        verbose_name='Количество гостей',
-        help_text='Количество человек для бронирования'
+        verbose_name="Количество гостей",
+        help_text="Количество человек для бронирования",
     )
     special_requests = models.TextField(
-        verbose_name='Особые пожелания',
-        help_text='Дополнительные пожелания по бронированию',
+        verbose_name="Особые пожелания",
+        help_text="Дополнительные пожелания по бронированию",
         blank=True,
-        null=True
+        null=True,
     )
     status = models.CharField(
-        verbose_name='Статус',
-        help_text='Текущий статус бронирования',
+        verbose_name="Статус",
+        help_text="Текущий статус бронирования",
         max_length=20,
         choices=STATUS_CHOICES,
-        default='pending'
+        default="pending",
     )
     created_at = models.DateTimeField(
-        verbose_name='Дата создания',
-        help_text='Дата и время создания бронирования',
-        auto_now_add=True
+        verbose_name="Дата создания",
+        help_text="Дата и время создания бронирования",
+        auto_now_add=True,
     )
     updated_at = models.DateTimeField(
-        verbose_name='Дата обновления',
-        help_text='Дата и время последнего обновления',
-        auto_now=True
+        verbose_name="Дата обновления",
+        help_text="Дата и время последнего обновления",
+        auto_now=True,
     )
 
     class Meta:
-        verbose_name = 'Бронирование'
-        verbose_name_plural = 'Бронирования'
-        ordering = ['-reservation_datetime']
+        verbose_name = "Бронирование"
+        verbose_name_plural = "Бронирования"
+        ordering = ["-reservation_datetime"]
         indexes = [
-            models.Index(fields=['reservation_datetime', 'status']),
-            models.Index(fields=['user', 'status']),
-            models.Index(fields=['status']),
-            models.Index(fields=['created_at']),
+            models.Index(fields=["reservation_datetime", "status"]),
+            models.Index(fields=["user", "status"]),
+            models.Index(fields=["status"]),
+            models.Index(fields=["created_at"]),
         ]
 
     def __str__(self):
@@ -84,7 +84,7 @@ class Reservation(models.Model):
         Проверяет, можно ли отменить бронирование.
         Отмена возможна за 2 часа до времени бронирования.
         """
-        if self.status != 'pending' and self.status != 'confirmed':
+        if self.status != "pending" and self.status != "confirmed":
             return False
 
         time_difference = self.reservation_datetime - timezone.now()
@@ -96,7 +96,7 @@ class Reservation(models.Model):
         Возвращает True если отмена успешна, False если невозможно отменить.
         """
         if self.can_be_cancelled():
-            self.status = 'cancelled'
+            self.status = "cancelled"
             self.save()
             return True
         return False
@@ -106,19 +106,22 @@ class Reservation(models.Model):
         Возвращает цвет статуса для отображения в интерфейсе.
         """
         colors = {
-            'pending': 'warning',  # желтый
-            'confirmed': 'success',  # зеленый
-            'cancelled': 'danger',  # красный
-            'completed': 'info',  # синий
+            "pending": "warning",  # желтый
+            "confirmed": "success",  # зеленый
+            "cancelled": "danger",  # красный
+            "completed": "info",  # синий
         }
-        return colors.get(self.status, 'secondary')
+        return colors.get(self.status, "secondary")
 
     def is_upcoming(self):
         """
         Проверяет, является ли бронирование предстоящим.
         Предстоящее = статус pending или confirmed И время в будущем.
         """
-        return self.status in ['pending', 'confirmed'] and self.reservation_datetime > timezone.now()
+        return (
+            self.status in ["pending", "confirmed"]
+            and self.reservation_datetime > timezone.now()
+        )
 
     def is_past(self):
         """
@@ -132,7 +135,7 @@ class Reservation(models.Model):
         Проверяет, является ли бронирование активным.
         Активное = предстоящее ИЛИ сегодняшнее бронирование в процессе.
         """
-        if self.status == 'cancelled':
+        if self.status == "cancelled":
             return False
 
         now = timezone.now()
@@ -191,7 +194,7 @@ class Reservation(models.Model):
         Проверяет, можно ли изменить бронирование.
         Изменение возможно за 3 часа до бронирования.
         """
-        if self.status != 'pending' and self.status != 'confirmed':
+        if self.status != "pending" and self.status != "confirmed":
             return False
 
         time_difference = self.reservation_datetime - timezone.now()
@@ -201,8 +204,8 @@ class Reservation(models.Model):
         """
         Пометить бронирование как завершенное.
         """
-        if self.is_past() and self.status in ['pending', 'confirmed']:
-            self.status = 'completed'
+        if self.is_past() and self.status in ["pending", "confirmed"]:
+            self.status = "completed"
             self.save()
             return True
         return False
@@ -228,87 +231,84 @@ class Reservation(models.Model):
     @property
     def is_confirmed(self):
         """Является ли бронирование подтвержденным."""
-        return self.status == 'confirmed'
+        return self.status == "confirmed"
 
     @property
     def is_pending(self):
         """Ожидает ли бронирование подтверждения."""
-        return self.status == 'pending'
+        return self.status == "pending"
 
     @property
     def is_cancelled(self):
         """Отменено ли бронирование."""
-        return self.status == 'cancelled'
+        return self.status == "cancelled"
 
     @property
     def is_completed(self):
         """Завершено ли бронирование."""
-        return self.status == 'completed'
+        return self.status == "completed"
 
 
 class Notification(models.Model):
     """Модель уведомлений для пользователей."""
 
     NOTIFICATION_TYPES = [
-        ('reservation_confirmation', 'Подтверждение бронирования'),
-        ('reservation_cancellation', 'Отмена бронирования'),
-        ('reminder', 'Напоминание'),
-        ('system', 'Системное уведомление'),
+        ("reservation_confirmation", "Подтверждение бронирования"),
+        ("reservation_cancellation", "Отмена бронирования"),
+        ("reminder", "Напоминание"),
+        ("system", "Системное уведомление"),
     ]
 
     user = models.ForeignKey(
         User,
-        verbose_name='Пользователь',
-        help_text='Пользователь, которому адресовано уведомление',
+        verbose_name="Пользователь",
+        help_text="Пользователь, которому адресовано уведомление",
         on_delete=models.CASCADE,
-        related_name='notifications'
+        related_name="notifications",
     )
     reservation = models.ForeignKey(
         Reservation,
-        verbose_name='Бронирование',
-        help_text='Связанное бронирование',
+        verbose_name="Бронирование",
+        help_text="Связанное бронирование",
         on_delete=models.CASCADE,
         null=True,
-        blank=True
+        blank=True,
     )
     notification_type = models.CharField(
-        verbose_name='Тип уведомления',
-        help_text='Тип отправляемого уведомления',
+        verbose_name="Тип уведомления",
+        help_text="Тип отправляемого уведомления",
         max_length=30,
-        choices=NOTIFICATION_TYPES
+        choices=NOTIFICATION_TYPES,
     )
     title = models.CharField(
-        verbose_name='Заголовок',
-        help_text='Краткий заголовок уведомления',
-        max_length=200
+        verbose_name="Заголовок",
+        help_text="Краткий заголовок уведомления",
+        max_length=200,
     )
-    message = models.TextField(
-        verbose_name='Сообщение',
-        help_text='Текст уведомления'
-    )
+    message = models.TextField(verbose_name="Сообщение", help_text="Текст уведомления")
     is_read = models.BooleanField(
-        verbose_name='Прочитано',
-        help_text='Прочитано ли уведомление пользователем',
-        default=False
+        verbose_name="Прочитано",
+        help_text="Прочитано ли уведомление пользователем",
+        default=False,
     )
     created_at = models.DateTimeField(
-        verbose_name='Дата создания',
-        help_text='Дата и время создания уведомления',
-        auto_now_add=True
+        verbose_name="Дата создания",
+        help_text="Дата и время создания уведомления",
+        auto_now_add=True,
     )
 
     class Meta:
-        verbose_name = 'Уведомление'
-        verbose_name_plural = 'Уведомления'
-        ordering = ['-created_at']
+        verbose_name = "Уведомление"
+        verbose_name_plural = "Уведомления"
+        ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=['user', 'is_read']),
-            models.Index(fields=['notification_type']),
-            models.Index(fields=['created_at']),
+            models.Index(fields=["user", "is_read"]),
+            models.Index(fields=["notification_type"]),
+            models.Index(fields=["created_at"]),
         ]
 
     def __str__(self):
-        return f'{self.title} - {self.user.username}'
+        return f"{self.title} - {self.user.username}"
 
     def mark_as_read(self):
         """Пометить уведомление как прочитанное."""
@@ -330,21 +330,21 @@ class Notification(models.Model):
         Возвращает класс иконки в зависимости от типа уведомления.
         """
         icons = {
-            'reservation_confirmation': 'bi-check-circle',
-            'reservation_cancellation': 'bi-x-circle',
-            'reminder': 'bi-bell',
-            'system': 'bi-info-circle',
+            "reservation_confirmation": "bi-check-circle",
+            "reservation_cancellation": "bi-x-circle",
+            "reminder": "bi-bell",
+            "system": "bi-info-circle",
         }
-        return icons.get(self.notification_type, 'bi-bell')
+        return icons.get(self.notification_type, "bi-bell")
 
     def get_bootstrap_color(self):
         """
         Возвращает цвет Bootstrap в зависимости от типа уведомления.
         """
         colors = {
-            'reservation_confirmation': 'success',
-            'reservation_cancellation': 'danger',
-            'reminder': 'warning',
-            'system': 'info',
+            "reservation_confirmation": "success",
+            "reservation_cancellation": "danger",
+            "reminder": "warning",
+            "system": "info",
         }
-        return colors.get(self.notification_type, 'secondary')
+        return colors.get(self.notification_type, "secondary")

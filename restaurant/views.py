@@ -7,7 +7,7 @@ from .forms import TableSearchForm
 
 
 class HomeView(TemplateView):
-    template_name = 'restaurant/home.html'
+    template_name = "restaurant/home.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -16,53 +16,53 @@ class HomeView(TemplateView):
         restaurant_info = RestaurantInfo.objects.first()
         if not restaurant_info:
             restaurant_info = RestaurantInfo(
-                name='Ресторан',
-                description='Описание ресторана',
-                address='Адрес не указан',
-                phone='+7 (000) 000-00-00',
-                email='info@restaurant.com',
-                opening_hours='12:00 - 23:00'
+                name="Ресторан",
+                description="Описание ресторана",
+                address="Адрес не указан",
+                phone="+7 (000) 000-00-00",
+                email="info@restaurant.com",
+                opening_hours="12:00 - 23:00",
             )
 
         # Категории меню
-        categories = MenuCategory.objects.filter(is_active=True).order_by('order')[:3]
+        categories = MenuCategory.objects.filter(is_active=True).order_by("order")[:3]
         if not categories.exists():
             categories = []
 
         # Столики
-        tables = Table.objects.filter(is_active=True).order_by('zone')[:4]
+        tables = Table.objects.filter(is_active=True).order_by("zone")[:4]
         if not tables.exists():
             tables = []
 
-        context['restaurant_info'] = restaurant_info
-        context['categories'] = categories
-        context['tables'] = tables
+        context["restaurant_info"] = restaurant_info
+        context["categories"] = categories
+        context["tables"] = tables
         return context
 
 
 class TablesView(ListView):
     model = Table
-    template_name = 'restaurant/tables.html'
-    context_object_name = 'tables'
+    template_name = "restaurant/tables.html"
+    context_object_name = "tables"
 
     def get_queryset(self):
-        return Table.objects.filter(is_active=True).order_by('zone', 'number')
+        return Table.objects.filter(is_active=True).order_by("zone", "number")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['search_form'] = TableSearchForm()
+        context["search_form"] = TableSearchForm()
         return context
 
 
 class TableAvailabilityView(TemplateView):
-    template_name = 'restaurant/availability.html'
+    template_name = "restaurant/availability.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        date_str = self.request.GET.get('date')
-        time_str = self.request.GET.get('time')
-        guests = self.request.GET.get('guests', 2)
+        date_str = self.request.GET.get("date")
+        time_str = self.request.GET.get("time")
+        guests = self.request.GET.get("guests", 2)
 
         available_tables = []
         selected_date = None
@@ -71,19 +71,21 @@ class TableAvailabilityView(TemplateView):
 
         if date_str and time_str:
             try:
-                selected_date = datetime.strptime(date_str, '%Y-%m-%d').date()
-                selected_time = datetime.strptime(time_str, '%H:%M').time()
+                selected_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+                selected_time = datetime.strptime(time_str, "%H:%M").time()
                 guests = int(guests)
 
                 # Проверка даты
                 if selected_date < timezone.now().date():
-                    error_message = 'Дата не может быть в прошлом'
+                    error_message = "Дата не может быть в прошлом"
                 elif selected_date > timezone.now().date() + timedelta(days=365):
-                    error_message = 'Бронирование возможно не более чем на год вперед'
+                    error_message = "Бронирование возможно не более чем на год вперед"
                 # Проверка времени
-                elif selected_time < datetime.strptime('12:00', '%H:%M').time() or \
-                        selected_time > datetime.strptime('22:00', '%H:%M').time():
-                    error_message = 'Ресторан работает с 12:00 до 23:00'
+                elif (
+                    selected_time < datetime.strptime("12:00", "%H:%M").time()
+                    or selected_time > datetime.strptime("22:00", "%H:%M").time()
+                ):
+                    error_message = "Ресторан работает с 12:00 до 23:00"
                 else:
                     reservation_datetime = timezone.make_aware(
                         datetime.combine(selected_date, selected_time)
@@ -94,51 +96,49 @@ class TableAvailabilityView(TemplateView):
 
                     booked_tables = Reservation.objects.filter(
                         reservation_datetime__range=(start_time, end_time),
-                        status__in=['pending', 'confirmed']
-                    ).values_list('table_id', flat=True)
+                        status__in=["pending", "confirmed"],
+                    ).values_list("table_id", flat=True)
 
-                    available_tables = Table.objects.filter(
-                        is_active=True,
-                        min_guests__lte=guests,
-                        max_guests__gte=guests
-                    ).exclude(
-                        id__in=booked_tables
-                    ).order_by('zone', 'capacity')
+                    available_tables = (
+                        Table.objects.filter(
+                            is_active=True,
+                            min_guests__lte=guests,
+                            max_guests__gte=guests,
+                        )
+                        .exclude(id__in=booked_tables)
+                        .order_by("zone", "capacity")
+                    )
 
             except ValueError as e:
-                error_message = f'Неверный формат данных: {str(e)}'
+                error_message = f"Неверный формат данных: {str(e)}"
             except TypeError as e:
-                error_message = f'Ошибка типа данных: {str(e)}'
+                error_message = f"Ошибка типа данных: {str(e)}"
             except Exception as e:
-                error_message = f'Произошла ошибка: {str(e)}'
+                error_message = f"Произошла ошибка: {str(e)}"
 
-        context['available_tables'] = available_tables
-        context['selected_date'] = selected_date
-        context['selected_time'] = selected_time
-        context['guests'] = guests
-        context['error_message'] = error_message
-        context['search_form'] = TableSearchForm(
-            initial={
-                'date': date_str,
-                'time': time_str,
-                'guests': guests
-            }
+        context["available_tables"] = available_tables
+        context["selected_date"] = selected_date
+        context["selected_time"] = selected_time
+        context["guests"] = guests
+        context["error_message"] = error_message
+        context["search_form"] = TableSearchForm(
+            initial={"date": date_str, "time": time_str, "guests": guests}
         )
 
         return context
 
 
 class MenuView(TemplateView):
-    template_name = 'restaurant/menu.html'
+    template_name = "restaurant/menu.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        categories = MenuCategory.objects.filter(
-            is_active=True
-        ).prefetch_related(
-            'items'
-        ).order_by('order')
+        categories = (
+            MenuCategory.objects.filter(is_active=True)
+            .prefetch_related("items")
+            .order_by("order")
+        )
 
         # Проверяем, есть ли блюда в категориях
         categories_with_items = []
@@ -150,12 +150,11 @@ class MenuView(TemplateView):
 
         # Получаем все блюда с изображениями
         featured_items = MenuItem.objects.filter(
-            is_available=True,
-            image__isnull=False
-        ).order_by('?')[:6]
+            is_available=True, image__isnull=False
+        ).order_by("?")[:6]
 
-        context['categories'] = categories_with_items
-        context['featured_items'] = featured_items
-        context['has_menu'] = bool(categories_with_items)
+        context["categories"] = categories_with_items
+        context["featured_items"] = featured_items
+        context["has_menu"] = bool(categories_with_items)
 
         return context

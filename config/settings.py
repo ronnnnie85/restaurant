@@ -138,6 +138,6 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "users.User"
-LOGIN_REDIRECT_URL = 'users:dashboard'  # После входа отправляем в dashboard
-LOGOUT_REDIRECT_URL = 'restaurant:home'  # После выхода - на главную ресторана
+LOGIN_REDIRECT_URL = "users:dashboard"  # После входа отправляем в dashboard
+LOGOUT_REDIRECT_URL = "restaurant:home"  # После выхода - на главную ресторана
 LOGIN_URL = "users:login"
