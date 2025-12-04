@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<!-- Герой-секция -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 fade-in-up">
+                <h1 class="hero-title">Искусство вкуса в каждом блюде</h1>
+                <p class="hero-subtitle">
+                    Ресторан "Гурман" — это место, где встречаются традиции и инновации, 
+                    создавая неповторимую гастрономическую симфонию.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'restaurant:menu' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-menu-button-wide me-2"></i>Наше меню
+                    </a>
+                    <a href="{% url 'restaurant:availability' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-calendar-check me-2"></i>Забронировать столик
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- О ресторане -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="section-title">О нашем ресторане</h2>
+                <p class="mb-4">
+                    Ресторан "Гурман" — это уникальное сочетание элегантной атмосферы, 
+                    изысканной кухни и безупречного сервиса. Наши шеф-повара создают 
+                    настоящие произведения искусства из свежих продуктов.
+                </p>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-icon">
+                            <i class="bi bi-egg-fried"></i>
+                        </div>
+                        <h5>Свежие ингредиенты</h5>
+                        <p>Только отборные продукты от проверенных поставщиков</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-icon">
+                            <i class="bi bi-cup-straw"></i>
+                        </div>
+                        <h5>Авторские коктейли</h5>
+                        <p>Уникальные напитки от нашего бармена</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-icon">
+                            <i class="bi bi-music-note-beamed"></i>
+                        </div>
+                        <h5>Живая музыка</h5>
+                        <p>По пятницам и субботам выступают музыканты</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="feature-icon">
+                            <i class="bi bi-heart"></i>
+                        </div>
+                        <h5>Особые события</h5>
+                        <p>Организация банкетов и торжеств</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="/static/images/restaurant-interior.jpg" alt="Интерьер ресторана" 
+                     class="img-fluid rounded shadow-lg" onerror="this.src='https://via.placeholder.com/600x400/8B4513/FFFFFF?text=Ресторан+Гурман'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Популярные блюда -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">Популярные блюда</h2>
+        
+        <div class="row">
+            {% if featured_items %}
+                {% for item in featured_items|slice:":3" %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-cup-straw fs-1 text-light"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ item.name }}</h5>
+                            <p class="card-text text-muted">{{ item.description|truncatechars:100 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 text-primary">{{ item.price }} ₽</span>
+                                <span class="badge bg-secondary">{{ item.weight|default:"Порция" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="col-12 text-center">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Популярные блюда скоро появятся в меню!
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'restaurant:menu' %}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-arrow-right me-2"></i>Смотреть все меню
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Столики -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">Наши столики</h2>
+        
+        <div class="row">
+            {% if tables %}
+                {% for table in tables|slice:":3" %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge bg-{% if table.zone == 'vip' %}warning{% elif table.zone == 'terrace' %}success{% else %}primary{% endif %}">
+                                    {{ table.get_zone_display }}
+                                </span>
+                                <span class="h5 mb-0">№{{ table.number }}</span>
+                            </div>
+                            <h5 class="card-title">Столик на {{ table.capacity }} персон</h5>
+                            <p class="card-text">
+                                <i class="bi bi-people me-1"></i> {{ table.min_guests }}-{{ table.max_guests }} гостей
+                            </p>
+                            {% if table.description %}
+                            <p class="card-text text-muted">{{ table.description|truncatechars:80 }}</p>
+                            {% endif %}
+                            <div class="mt-3">
+                                <a href="{% url 'restaurant:availability' %}?date={% now 'Y-m-d' %}&time=19:00&guests={{ table.capacity }}" 
+                                   class="btn btn-primary w-100">
+                                    <i class="bi bi-calendar-check me-1"></i> Забронировать
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="col-12 text-center">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Информация о столиках загружается...
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Контакты -->
+<section class="py-5 bg-dark text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="section-title text-white">Как нас найти</h2>
+                {% if restaurant_info %}
+                <div class="mb-4">
+                    <h5 class="mb-3"><i class="bi bi-geo-alt me-2"></i>Адрес</h5>
+                    <p class="mb-4">{{ restaurant_info.address }}</p>
+                    
+                    <h5 class="mb-3"><i class="bi bi-clock me-2"></i>Часы работы</h5>
+                    <p class="mb-4">{{ restaurant_info.opening_hours }}</p>
+                    
+                    <h5 class="mb-3"><i class="bi bi-telephone me-2"></i>Телефон</h5>
+                    <p class="mb-4">{{ restaurant_info.phone }}</p>
+                    
+                    <h5 class="mb-3"><i class="bi bi-envelope me-2"></i>Email</h5>
+                    <p>{{ restaurant_info.email }}</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-6">
+                <!-- Здесь можно добавить карту -->
+                <div class="bg-secondary rounded p-4 text-center" style="height: 300px;">
+                    <i class="bi bi-map fs-1 mb-3 d-block"></i>
+                    <h4>Карта проезда</h4>
+                    <p class="mb-0">Здесь будет интерактивная карта</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

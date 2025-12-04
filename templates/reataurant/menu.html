@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Меню - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="section-title">Наше меню</h1>
+                <p class="lead">Изысканные блюда от наших шеф-поваров</p>
+            </div>
+        </div>
+
+        <!-- Категории меню -->
+        {% if has_menu %}
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-12 mb-5">
+                <div class="d-flex align-items-center mb-4">
+                    <h2 class="section-title mb-0">{{ category.name }}</h2>
+                    <span class="badge bg-primary ms-3">{{ category.available_items.count }} позиций</span>
+                </div>
+                
+                <div class="row">
+                    {% for item in category.available_items %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-egg-fried fs-1 text-light"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="card-title mb-0">{{ item.name }}</h5>
+                                    <span class="h5 text-primary">{{ item.price }} ₽</span>
+                                </div>
+                                {% if item.description %}
+                                <p class="card-text text-muted mb-3">{{ item.description }}</p>
+                                {% endif %}
+                                {% if item.weight %}
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-secondary">{{ item.weight }}</span>
+                                    {% if item.is_available %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle me-1"></i> Доступно
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-x-circle me-1"></i> Нет в наличии
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% if user.is_authenticated %}
+                            <div class="card-footer bg-transparent border-top-0">
+                                <button class="btn btn-outline-primary w-100" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#reservationModal"
+                                        data-dish-name="{{ item.name }}">
+                                    <i class="bi bi-calendar-plus me-1"></i> Забронировать столик
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-info text-center py-5">
+                    <i class="bi bi-info-circle fs-1 mb-3 d-block"></i>
+                    <h3>Меню временно недоступно</h3>
+                    <p class="mb-0">Наше меню обновляется. Скоро здесь появятся новые блюда!</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Рекомендованные блюда -->
+        {% if featured_items %}
+        <div class="row mt-5">
+            <div class="col-12">
+                <h2 class="section-title text-center mb-5">Рекомендуем попробовать</h2>
+                <div class="row">
+                    {% for item in featured_items %}
+                    <div class="col-md-3 col-6 mb-4">
+                        <div class="card h-100">
+                            {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}" 
+                                 style="height: 150px; object-fit: cover;">
+                            {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                                 style="height: 150px;">
+                                <i class="bi bi-cup-straw fs-1 text-light"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body text-center">
+                                <h6 class="card-title">{{ item.name }}</h6>
+                                <p class="text-primary fw-bold mb-0">{{ item.price }} ₽</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Модальное окно бронирования -->
+{% if user.is_authenticated %}
+<div class="modal fade" id="reservationModal" tabindex="-1" aria-labelledby="reservationModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reservationModalLabel">Забронировать столик</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Чтобы забронировать столик, перейдите на страницу бронирования:</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'restaurant:availability' %}" class="btn btn-primary">
+                        <i class="bi bi-calendar-check me-1"></i> Проверить доступность
+                    </a>
+                    <a href="{% url 'reservations:create' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Создать бронирование
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const reservationModal = document.getElementById('reservationModal');
+        if (reservationModal) {
+            reservationModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const dishName = button.getAttribute('data-dish-name');
+                const modalTitle = reservationModal.querySelector('.modal-title');
+                if (dishName && modalTitle) {
+                    modalTitle.textContent = 'Забронировать столик для "' + dishName + '"';
+                }
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

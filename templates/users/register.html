@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <i class="bi bi-person-plus me-2"></i>Регистрация
+                        </h3>
+                        <p class="mb-0 mt-2">Создайте аккаунт для бронирования столиков</p>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            
+                            {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Пожалуйста, исправьте ошибки ниже.
+                            </div>
+                            {% endif %}
+
+                            <div class="row">
+                                <!-- Левый столбец -->
+                                <div class="col-md-6">
+                                    <!-- Имя пользователя -->
+                                    <div class="mb-3">
+                                        <label for="id_username" class="form-label">
+                                            <i class="bi bi-person-badge me-1"></i>Имя пользователя *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-person"></i>
+                                            </span>
+                                            <input type="text" name="username" class="form-control"
+                                                   id="id_username" placeholder="Имя пользователя"
+                                                   value="{{ form.username.value|default:'' }}" required>
+                                        </div>
+                                        {% if form.username.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.username.errors %}
+                                            <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text">
+                                            Будет использоваться для входа в систему
+                                        </div>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="mb-3">
+                                        <label for="id_email" class="form-label">
+                                            <i class="bi bi-envelope me-1"></i>Email *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-at"></i>
+                                            </span>
+                                            <input type="email" name="email" class="form-control"
+                                                   id="id_email" placeholder="Email"
+                                                   value="{{ form.email.value|default:'' }}" required>
+                                        </div>
+                                        {% if form.email.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.email.errors %}
+                                            <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text">
+                                            На этот email придет подтверждение
+                                        </div>
+                                    </div>
+
+                                    <!-- Телефон -->
+                                    <div class="mb-3">
+                                        <label for="id_phone" class="form-label">
+                                            <i class="bi bi-telephone me-1"></i>Телефон
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-phone"></i>
+                                            </span>
+                                            <input type="text" name="phone" class="form-control"
+                                                   id="id_phone" placeholder="Телефон"
+                                                   value="{{ form.phone.value|default:'' }}">
+                                        </div>
+                                        {% if form.phone.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.phone.errors %}
+                                            <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text">
+                                            Для связи по поводу бронирования
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Правый столбец -->
+                                <div class="col-md-6">
+                                    <!-- Пароль 1 -->
+                                    <div class="mb-3">
+                                        <label for="id_password1" class="form-label">
+                                            <i class="bi bi-lock-fill me-1"></i>Пароль *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-key"></i>
+                                            </span>
+                                            <input type="password" name="password1" class="form-control"
+                                                   id="id_password1" placeholder="Пароль" required>
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                    id="togglePassword1">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        {% if form.password1.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.password1.errors %}
+                                            <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        {% if form.password1.help_text %}
+                                        <div class="form-text">
+                                            {{ form.password1.help_text|safe }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Пароль 2 -->
+                                    <div class="mb-3">
+                                        <label for="id_password2" class="form-label">
+                                            <i class="bi bi-lock-fill me-1"></i>Подтверждение пароля *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-key-fill"></i>
+                                            </span>
+                                            <input type="password" name="password2" class="form-control"
+                                                   id="id_password2" placeholder="Подтверждение пароля" required>
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                    id="togglePassword2">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        {% if form.password2.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.password2.errors %}
+                                            <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text">
+                                            Повторите пароль для подтверждения
+                                        </div>
+                                    </div>
+
+                                    <!-- Соглашение -->
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="terms" name="terms" required>
+                                            <label class="form-check-label" for="terms">
+                                                Я согласен с
+                                                <a href="#" data-bs-toggle="modal"
+                                                   data-bs-target="#termsModal">
+                                                    условиями использования
+                                                </a>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Кнопка регистрации -->
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="bi bi-person-plus me-2"></i>Зарегистрироваться
+                                        </button>
+                                    </div>
+
+                                    <!-- Уже есть аккаунт -->
+                                    <div class="text-center mt-3">
+                                        <p class="mb-0">
+                                            Уже есть аккаунт?
+                                            <a href="{% url 'users:login' %}" class="fw-bold">Войти</a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Модальное окно условий -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="termsModalLabel">Условия использования</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Общие положения</h6>
+                <p>Ресторан "Гурман" предоставляет услуги бронирования столиков через онлайн-платформу.</p>
+
+                <h6>2. Регистрация аккаунта</h6>
+                <p>Для бронирования столиков необходимо создать аккаунт, предоставив достоверную информацию.</p>
+
+                <h6>3. Бронирование столиков</h6>
+                <p>Бронирование подтверждается администратором ресторана. Отмена возможна за 2 часа до времени бронирования.</p>
+
+                <h6>4. Конфиденциальность</h6>
+                <p>Ваши персональные данные защищены и используются только для целей бронирования.</p>
+
+                <h6>5. Ответственность</h6>
+                <p>Ресторан оставляет за собой право отказать в обслуживании при нарушении правил.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Показать/скрыть пароли
+        function setupPasswordToggle(buttonId, fieldId) {
+            const toggleBtn = document.getElementById(buttonId);
+            const passwordField = document.getElementById(fieldId);
+
+            if (toggleBtn && passwordField) {
+                toggleBtn.addEventListener('click', function() {
+                    const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordField.setAttribute('type', type);
+                    this.querySelector('i').className = type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+                });
+            }
+        }
+
+        setupPasswordToggle('togglePassword1', 'id_password1');
+        setupPasswordToggle('togglePassword2', 'id_password2');
+
+        // Валидация пароля
+        const password1 = document.getElementById('id_password1');
+        const password2 = document.getElementById('id_password2');
+
+        function validatePassword() {
+            if (password1.value && password2.value) {
+                if (password1.value !== password2.value) {
+                    password2.setCustomValidity('Пароли не совпадают');
+                } else {
+                    password2.setCustomValidity('');
+                }
+            }
+        }
+
+        if (password1 && password2) {
+            password1.addEventListener('input', validatePassword);
+            password2.addEventListener('input', validatePassword);
+        }
+
+        // Автофокус на поле username
+        const usernameField = document.getElementById('id_username');
+        if (usernameField) {
+            usernameField.focus();
+        }
+    });
+</script>
+{% endblock %}

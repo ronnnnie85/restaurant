@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 mb-5">
+                <h1 class="section-title">
+                    <i class="bi bi-person-circle me-2"></i>Мой профиль
+                </h1>
+                <p class="lead">Управление личной информацией и настройками</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Левая колонка - информация профиля -->
+            <div class="col-lg-4 mb-4">
+                <div class="card" style="position: sticky; top: 100px; z-index: 1020;">
+                    <div class="card-body text-center">
+                        <!-- Аватар -->
+                        <div class="mb-4">
+                            {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="{{ user.username }}"
+                                 class="rounded-circle border border-3 border-primary"
+                                 style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle border border-3 border-primary d-inline-flex align-items-center justify-content-center"
+                                 style="width: 150px; height: 150px; background-color: var(--primary-color);">
+                                <i class="bi bi-person-fill text-white fs-1"></i>
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-outline-primary"
+                                        onclick="document.getElementById('id_avatar').click()">
+                                    <i class="bi bi-camera me-1"></i> Изменить фото
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Основная информация -->
+                        <h4 class="mb-1">{{ user.get_full_name_or_username }}</h4>
+                        <p class="text-muted mb-3">@{{ user.username }}</p>
+
+                        <div class="list-group list-group-flush text-start">
+                            <div class="list-group-item border-0 px-0">
+                                <i class="bi bi-envelope text-primary me-2"></i>
+                                <strong>Email:</strong> {{ user.email }}
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <i class="bi bi-telephone text-primary me-2"></i>
+                                <strong>Телефон:</strong> {{ user.phone|default:"Не указан" }}
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <i class="bi bi-calendar text-primary me-2"></i>
+                                <strong>Дата регистрации:</strong><br>
+                                {{ user.created_at|date:"d.m.Y" }}
+                            </div>
+                            <div class="list-group-item border-0 px-0">
+                                <i class="bi bi-shield-check text-primary me-2"></i>
+                                <strong>Статус:</strong>
+                                <span class="badge bg-success">{{ user.get_role_display }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Быстрые действия -->
+                        <div class="mt-4">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'users:dashboard' %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-speedometer2 me-1"></i> Панель управления
+                                </a>
+                                <a href="{% url 'users:change_password' %}" class="btn btn-outline-warning">
+                                    <i class="bi bi-key me-1"></i> Сменить пароль
+                                </a>
+                                <a href="{% url 'reservations:my_reservations' %}" class="btn btn-outline-info">
+                                    <i class="bi bi-calendar-check me-1"></i> Мои бронирования
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка - редактирование профиля -->
+            <div class="col-lg-8">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-person-lines-fill me-2"></i>Личная информация
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="id_first_name" class="form-label">Имя</label>
+                                        <input type="text" class="form-control" id="id_first_name"
+                                               name="first_name" value="{{ user_form.first_name.value|default:'' }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="id_last_name" class="form-label">Фамилия</label>
+                                        <input type="text" class="form-control" id="id_last_name"
+                                               name="last_name" value="{{ user_form.last_name.value|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="id_email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="id_email"
+                                               name="email" value="{{ user_form.email.value|default:'' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="id_phone" class="form-label">Телефон</label>
+                                        <input type="tel" class="form-control" id="id_phone"
+                                               name="phone" value="{{ user_form.phone.value|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="id_birth_date" class="form-label">Дата рождения</label>
+                                <input type="date" class="form-control" id="id_birth_date"
+                                       name="birth_date" value="{{ user_form.birth_date.value|date:'Y-m-d'|default:'' }}">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="id_preferences" class="form-label">Предпочтения</label>
+                                <textarea class="form-control" id="id_preferences" name="preferences"
+                                          rows="3">{{ user_form.preferences.value|default:'' }}</textarea>
+                                <div class="form-text">
+                                    Аллергии, диетические ограничения, любимые блюда и т.д.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="id_avatar" class="form-label">Аватар</label>
+                                <input type="file" class="form-control" id="id_avatar" name="avatar"
+                                       accept="image/*" style="display: none;">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="avatar_filename"
+                                           placeholder="Выберите файл..." readonly>
+                                    <button class="btn btn-outline-secondary" type="button"
+                                            onclick="document.getElementById('id_avatar').click()">
+                                        <i class="bi bi-folder2-open"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Дополнительная информация -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-geo-alt me-2"></i>Контактная информация
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="id_address" class="form-label">Адрес</label>
+                                <textarea class="form-control" id="id_address" name="address"
+                                          rows="2">{{ form.address.value|default:'' }}</textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="id_city" class="form-label">Город</label>
+                                        <input type="text" class="form-control" id="id_city"
+                                               name="city" value="{{ form.city.value|default:'' }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="id_postal_code" class="form-label">Индекс</label>
+                                        <input type="text" class="form-control" id="id_postal_code"
+                                               name="postal_code" value="{{ form.postal_code.value|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Настройки уведомлений -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">
+                                <i class="bi bi-bell me-2"></i>Настройки уведомлений
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="id_newsletter_subscription"
+                                           name="newsletter_subscription" {% if form.newsletter_subscription.value %}checked{% endif %}>
+                                    <label class="form-check-label" for="id_newsletter_subscription">
+                                        Подписка на рассылку
+                                    </label>
+                                    <div class="form-text">
+                                        Получать новости о новинках меню и специальных предложениях
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="id_sms_notifications"
+                                           name="sms_notifications" {% if form.sms_notifications.value %}checked{% endif %}>
+                                    <label class="form-check-label" for="id_sms_notifications">
+                                        SMS уведомления
+                                    </label>
+                                    <div class="form-text">
+                                        Получать напоминания о бронированиях по SMS
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'users:profile_view' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Отмена
+                        </a>
+
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i> Сохранить изменения
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.form-check-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(139, 69, 19, 0.25);
+}
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Показ выбранного файла аватара
+        const avatarInput = document.getElementById('id_avatar');
+        const avatarFilename = document.getElementById('avatar_filename');
+
+        if (avatarInput && avatarFilename) {
+            avatarInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    avatarFilename.value = this.files[0].name;
+
+                    // Предпросмотр изображения
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.querySelector('.rounded-circle[src*="media"]') ||
+                                   document.querySelector('.rounded-circle .bi-person-fill').parentElement;
+                        if (img.tagName === 'IMG') {
+                            img.src = e.target.result;
+                        }
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        }
+
+        // Валидация email
+        const emailInput = document.getElementById('id_email');
+        if (emailInput) {
+            emailInput.addEventListener('blur', function() {
+                const email = this.value;
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                if (email && !emailRegex.test(email)) {
+                    this.setCustomValidity('Введите корректный email адрес');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        // Форматирование телефона
+        const phoneInput = document.getElementById('id_phone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function() {
+                let value = this.value.replace(/\D/g, '');
+                if (value.length > 0) {
+                    if (value.length <= 3) {
+                        value = '+' + value;
+                    } else if (value.length <= 5) {
+                        value = '+' + value.substring(0, 1) + ' (' + value.substring(1, 4) + ') ' + value.substring(4);
+                    } else if (value.length <= 8) {
+                        value = '+' + value.substring(0, 1) + ' (' + value.substring(1, 4) + ') ' + value.substring(4, 7) + '-' + value.substring(7);
+                    } else {
+                        value = '+' + value.substring(0, 1) + ' (' + value.substring(1, 4) + ') ' + value.substring(4, 7) + '-' + value.substring(7, 9) + '-' + value.substring(9, 11);
+                    }
+                }
+                this.value = value;
+            });
+        }
+    });
+</script>
+{% endblock %}

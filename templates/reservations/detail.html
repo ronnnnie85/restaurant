@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+
+{% block title %}Детали бронирования - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow">
+                    <div class="card-header d-flex justify-content-between align-items-center
+                                {% if reservation.status == 'confirmed' %}bg-success text-white
+                                {% elif reservation.status == 'pending' %}bg-warning text-dark
+                                {% elif reservation.status == 'cancelled' %}bg-danger text-white
+                                {% else %}bg-secondary text-white{% endif %}">
+                        <h3 class="mb-0">
+                            <i class="bi bi-calendar-event me-2"></i>Бронирование #{{ reservation.id }}
+                        </h3>
+                        <span class="badge bg-light text-dark fs-6">
+                            {{ reservation.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Основная информация -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Детали бронирования</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="bi bi-calendar-date text-primary me-2"></i>
+                                        <strong>Дата и время:</strong><br>
+                                        {{ reservation.get_formatted_datetime }}
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-table text-primary me-2"></i>
+                                        <strong>Столик:</strong><br>
+                                        №{{ reservation.table.number }} 
+                                        ({{ reservation.table.get_zone_display }})
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-clock text-primary me-2"></i>
+                                        <strong>Продолжительность:</strong><br>
+                                        2 часа
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Информация о гостях</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="bi bi-people text-primary me-2"></i>
+                                        <strong>Количество гостей:</strong><br>
+                                        <span class="badge bg-info fs-6">{{ reservation.guests }}</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-person text-primary me-2"></i>
+                                        <strong>Забронировал:</strong><br>
+                                        {{ reservation.user.get_full_name_or_username }}
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-telephone text-primary me-2"></i>
+                                        <strong>Телефон:</strong><br>
+                                        {{ reservation.user.phone|default:"Не указан" }}
+                                    </li>
+                                    <li>
+                                        <i class="bi bi-envelope text-primary me-2"></i>
+                                        <strong>Email:</strong><br>
+                                        {{ reservation.user.email }}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- Особые пожелания -->
+                        {% if reservation.special_requests %}
+                        <div class="mb-4">
+                            <h5><i class="bi bi-chat-text me-2"></i>Особые пожежания</h5>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    {{ reservation.special_requests|linebreaks }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Дополнительная информация -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="bi bi-info-circle me-2"></i>Дополнительная информация
+                                        </h6>
+                                        <ul class="list-unstyled mb-0">
+                                            <li class="mb-2">
+                                                <strong>Создано:</strong><br>
+                                                {{ reservation.created_at|date:"d.m.Y H:i" }}
+                                            </li>
+                                            <li class="mb-2">
+                                                <strong>Обновлено:</strong><br>
+                                                {{ reservation.updated_at|date:"d.m.Y H:i" }}
+                                            </li>
+                                            {% if reservation.is_upcoming %}
+                                            <li>
+                                                <strong>Осталось:</strong><br>
+                                                <span class="text-success">
+                                                    {{ reservation.get_time_until }}
+                                                </span>
+                                            </li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>Правила
+                                        </h6>
+                                        <ul class="list-unstyled mb-0">
+                                            {% if reservation.can_be_cancelled %}
+                                            <li class="mb-2 text-success">
+                                                <i class="bi bi-check-circle me-2"></i>
+                                                Можно отменить до 
+                                                {{ reservation.get_cancellation_deadline|date:"H:i" }}
+                                            </li>
+                                            {% else %}
+                                            <li class="mb-2 text-danger">
+                                                <i class="bi bi-x-circle me-2"></i>
+                                                Отмена невозможна
+                                            </li>
+                                            {% endif %}
+                                            <li class="mb-2">
+                                                <i class="bi bi-clock me-2"></i>
+                                                Прибыть за 15 минут
+                                            </li>
+                                            <li>
+                                                <i class="bi bi-credit-card me-2"></i>
+                                                Оплата при посещении
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'reservations:my_reservations' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Назад к списку
+                            </a>
+                            
+                            <div class="btn-group">
+                                {% if can_cancel %}
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" 
+                                        data-bs-target="#cancelModal">
+                                    <i class="bi bi-x-circle me-1"></i> Отменить бронирование
+                                </button>
+                                {% endif %}
+                                
+                                {% if reservation.status == 'confirmed' and reservation.is_upcoming %}
+                                <a href="#" class="btn btn-outline-primary" onclick="window.print()">
+                                    <i class="bi bi-printer me-1"></i> Распечатать
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- QR код для быстрого доступа -->
+                {% if reservation.status == 'confirmed' %}
+                <div class="card mt-4">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">
+                            <i class="bi bi-qr-code me-2"></i>QR-код бронирования
+                        </h5>
+                        <div class="bg-light p-3 d-inline-block rounded">
+                            <div id="qrcode" class="mb-2"></div>
+                            <p class="small text-muted mb-0">
+                                Покажите этот код на ресепшене при посещении
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Модальное окно отмены -->
+{% if can_cancel %}
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Отмена бронирования</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Вы уверены, что хотите отменить бронирование?</p>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        После отмены восстановить бронирование будет невозможно.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Причина отмены (необязательно):
+                        </label>
+                        {{ cancel_form.reason }}
+                        {% if cancel_form.reason.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ cancel_form.reason.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                    <button type="submit" name="cancel" class="btn btn-danger">Подтвердить отмену</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if reservation.status == 'confirmed' %}
+<!-- Библиотека для генерации QR-кода -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Генерация QR-кода
+        const qrContainer = document.getElementById('qrcode');
+        if (qrContainer) {
+            const qrData = `Бронирование #{{ reservation.id }}\nРесторан "Гурман"\nСтолик: {{ reservation.table.number }}\nДата: {{ reservation.get_formatted_datetime }}\nГостей: {{ reservation.guests }}`;
+            
+            QRCode.toCanvas(qrContainer, qrData, {
+                width: 128,
+                height: 128,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            }, function(error) {
+                if (error) {
+                    console.error(error);
+                    qrContainer.innerHTML = '<div class="alert alert-warning">Не удалось сгенерировать QR-код</div>';
+                }
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Наши столики - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="section-title">Наши столики</h1>
+                <p class="lead">Выберите идеальный столик для вашего вечера</p>
+            </div>
+        </div>
+
+        <!-- Форма поиска -->
+        <div class="card mb-5 shadow">
+            <div class="card-body">
+                <h5 class="card-title mb-4">
+                    <i class="bi bi-search me-2"></i>Найти доступный столик
+                </h5>
+                <form method="get" action="{% url 'restaurant:availability' %}">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="date" class="form-label">Дата</label>
+                            <input type="date" class="form-control" id="date" name="date" 
+                                   min="{% now 'Y-m-d' %}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="time" class="form-label">Время</label>
+                            <input type="time" class="form-control" id="time" name="time" 
+                                   min="12:00" max="22:00" value="19:00" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="guests" class="form-label">Гостей</label>
+                            <input type="number" class="form-control" id="guests" name="guests" 
+                                   min="1" max="20" value="2" required>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-1"></i> Найти столик
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Все столики -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title mb-4">Все столики</h2>
+                <div class="row">
+                    {% for table in tables %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center 
+                                        {% if table.zone == 'vip' %}bg-warning text-dark
+                                        {% elif table.zone == 'terrace' %}bg-success text-white
+                                        {% else %}bg-primary text-white{% endif %}">
+                                <span class="h5 mb-0">Столик №{{ table.number }}</span>
+                                <span class="badge bg-light text-dark">
+                                    {{ table.get_zone_display }}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-people me-2 text-primary"></i>
+                                        <span>Вместимость: <strong>{{ table.capacity }} чел.</strong></span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-person-check me-2 text-primary"></i>
+                                        <span>Гостей: {{ table.min_guests }}-{{ table.max_guests }}</span>
+                                    </div>
+                                    {% if table.description %}
+                                    <p class="card-text mt-3">{{ table.description }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0">
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'restaurant:availability' %}?date={% now 'Y-m-d' %}&time=19:00&guests={{ table.capacity }}" 
+                                       class="btn btn-outline-primary">
+                                        <i class="bi bi-calendar-check me-1"></i> Забронировать
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Столики временно недоступны для просмотра.
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Зоны ресторана -->
+        <div class="row">
+            <div class="col-12">
+                <h2 class="section-title mb-4">Зоны ресторана</h2>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <div class="feature-icon mx-auto mb-3">
+                                    <i class="bi bi-house-door"></i>
+                                </div>
+                                <h4>Основной зал</h4>
+                                <p class="text-muted">
+                                    Уютная атмосфера с мягким освещением и элегантным декором.
+                                    Идеально для романтических ужинов и деловых встреч.
+                                </p>
+                                <span class="badge bg-primary">20 столиков</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <div class="feature-icon mx-auto mb-3">
+                                    <i class="bi bi-tree"></i>
+                                </div>
+                                <h4>Терраса</h4>
+                                <p class="text-muted">
+                                    Открытая площадка с видом на сад. Свежий воздух и природная атмосфера.
+                                    Идеально для летних вечеров и семейных обедов.
+                                </p>
+                                <span class="badge bg-success">12 столиков</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <div class="feature-icon mx-auto mb-3">
+                                    <i class="bi bi-stars"></i>
+                                </div>
+                                <h4>VIP зона</h4>
+                                <p class="text-muted">
+                                    Исключительный комфорт и конфиденциальность. Персональное обслуживание.
+                                    Идеально для особых мероприятий и важных переговоров.
+                                </p>
+                                <span class="badge bg-warning text-dark">6 столиков</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Устанавливаем минимальную дату как сегодня
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').min = today;
+        
+        // Устанавливаем завтрашнюю дату по умолчанию
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        document.getElementById('date').value = tomorrowStr;
+    });
+</script>
+{% endblock %}

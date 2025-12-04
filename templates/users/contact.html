@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+
+{% block title %}Контакты - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12">
+                <h1 class="section-title">
+                    <i class="bi bi-chat-left-text me-2"></i>Связаться с нами
+                </h1>
+                <p class="lead">Есть вопросы или предложения? Напишите нам!</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Форма обратной связи -->
+            <div class="col-lg-8 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-envelope me-2"></i>Форма обратной связи
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            
+                            {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Пожалуйста, исправьте ошибки ниже.
+                            </div>
+                            {% endif %}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            <i class="bi bi-person me-1"></i>Ваше имя *
+                                        </label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}
+                                        <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            <i class="bi bi-envelope me-1"></i>Email *
+                                        </label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}
+                                        <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-telephone me-1"></i>Телефон
+                                </label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                <div class="text-danger small mt-1">{{ form.phone.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-card-heading me-1"></i>Тема сообщения *
+                                </label>
+                                {{ form.subject }}
+                                {% if form.subject.errors %}
+                                <div class="text-danger small mt-1">{{ form.subject.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-chat-text me-1"></i>Сообщение *
+                                </label>
+                                {{ form.message }}
+                                {% if form.message.errors %}
+                                <div class="text-danger small mt-1">{{ form.message.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Опишите ваш вопрос или предложение максимально подробно
+                                </div>
+                            </div>
+
+                            <!-- Соглашение -->
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="agreement" name="agreement" required>
+                                    <label class="form-check-label" for="agreement">
+                                        Я согласен на обработку персональных данных
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-send me-2"></i>Отправить сообщение
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Контактная информация -->
+            <div class="col-lg-4">
+                <!-- Информация о ресторане -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-info-circle me-2"></i>Контактная информация
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if restaurant_info %}
+                        <div class="mb-4">
+                            <h6><i class="bi bi-geo-alt text-primary me-2"></i>Адрес</h6>
+                            <p class="mb-3">{{ restaurant_info.address }}</p>
+
+                            <h6><i class="bi bi-telephone text-primary me-2"></i>Телефон</h6>
+                            <p class="mb-3">{{ restaurant_info.phone }}</p>
+
+                            <h6><i class="bi bi-envelope text-primary me-2"></i>Email</h6>
+                            <p class="mb-3">{{ restaurant_info.email }}</p>
+
+                            <h6><i class="bi bi-clock text-primary me-2"></i>Часы работы</h6>
+                            <p class="mb-0">{{ restaurant_info.opening_hours }}</p>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-info-circle fs-1 text-muted mb-3 d-block"></i>
+                            <p class="text-muted">Информация о ресторане загружается...</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="bi bi-question-circle me-2"></i>Частые вопросы
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="accordion" id="faqAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#faq1">
+                                        Как отменить бронирование?
+                                    </button>
+                                </h2>
+                                <div id="faq1" class="accordion-collapse collapse"
+                                     data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        Отмена возможна за 2 часа до времени бронирования
+                                        в личном кабинете или по телефону.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#faq2">
+                                        Можно ли изменить время бронирования?
+                                    </button>
+                                </h2>
+                                <div id="faq2" class="accordion-collapse collapse"
+                                     data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        Да, за 3 часа до бронирования. Свяжитесь с нами
+                                        по телефону или через личный кабинет.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#faq3">
+                                        Есть ли парковка?
+                                    </button>
+                                </h2>
+                                <div id="faq3" class="accordion-collapse collapse"
+                                     data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        Да, у ресторана есть охраняемая парковка на 50 мест.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Социальные сети -->
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-people me-2"></i>Мы в соцсетях
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="#" class="btn btn-outline-primary w-100">
+                                    <i class="bi bi-instagram me-1"></i> Instagram
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="#" class="btn btn-outline-primary w-100">
+                                    <i class="bi bi-facebook me-1"></i> Facebook
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="#" class="btn btn-outline-info w-100">
+                                    <i class="bi bi-telegram me-1"></i> Telegram
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="#" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-youtube me-1"></i> YouTube
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Карта -->
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h3 class="section-title text-center mb-4">
+                    <i class="bi bi-map me-2"></i>Как нас найти
+                </h3>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-body p-0">
+                        <!-- Заглушка для карты -->
+                        <div class="bg-secondary p-5 text-center text-white">
+                            <i class="bi bi-map fs-1 mb-3 d-block"></i>
+                            <h4>Карта расположения</h4>
+                            <p class="mb-0">
+                                Здесь будет интерактивная карта с расположением ресторана
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Автофокус на поле имени
+        const nameField = document.querySelector('input[name="name"]');
+        if (nameField) {
+            nameField.focus();
+        }
+
+        // Валидация email
+        const emailField = document.querySelector('input[name="email"]');
+        if (emailField) {
+            emailField.addEventListener('blur', function() {
+                const email = this.value;
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                if (email && !emailRegex.test(email)) {
+                    this.setCustomValidity('Введите корректный email адрес');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        // Форматирование телефона (опционально)
+        const phoneField = document.querySelector('input[name="phone"]');
+        if (phoneField) {
+            phoneField.addEventListener('input', function() {
+                let value = this.value.replace(/\D/g, '');
+                if (value.length > 0) {
+                    if (value.length <= 3) {
+                        value = '+7 (' + value;
+                    } else if (value.length <= 6) {
+                        value = '+7 (' + value.substring(0, 3) + ') ' + value.substring(3);
+                    } else if (value.length <= 8) {
+                        value = '+7 (' + value.substring(0, 3) + ') ' + value.substring(3, 6) + '-' + value.substring(6);
+                    } else {
+                        value = '+7 (' + value.substring(0, 3) + ') ' + value.substring(3, 6) + '-' + value.substring(6, 8) + '-' + value.substring(8, 10);
+                    }
+                }
+                this.value = value;
+            });
+        }
+
+        // Проверка заполненности формы перед отправкой
+        const contactForm = document.querySelector('form');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                const agreement = document.getElementById('agreement');
+                if (agreement && !agreement.checked) {
+                    e.preventDefault();
+                    alert('Пожалуйста, согласитесь на обработку персональных данных');
+                    agreement.focus();
+                    return false;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

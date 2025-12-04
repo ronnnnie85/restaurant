@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Ошибка сервера - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <h1 class="display-1 text-danger">500</h1>
+                <h2 class="mb-4">Ошибка сервера</h2>
+                <p class="lead mb-4">
+                    Произошла внутренняя ошибка сервера. Мы уже работаем над её устранением.
+                </p>
+                <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Попробуйте обновить страницу или вернуться позже.
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <button onclick="window.location.reload()" class="btn btn-primary btn-lg">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Обновить страницу
+                    </button>
+                    <a href="{% url 'users:contact' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-envelope me-2"></i>Сообщить об ошибке
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

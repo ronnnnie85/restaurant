@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои бронирования - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12">
+                <h1 class="section-title">
+                    <i class="bi bi-journal-text me-2"></i>Мои бронирования
+                </h1>
+                <p class="lead">Управляйте своими бронированиями в ресторане "Гурман"</p>
+            </div>
+        </div>
+
+        <!-- Фильтры и статистика -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="get" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Статус</label>
+                                <select name="status" class="form-select">
+                                    {% for status_value, status_name in status_choices %}
+                                    <option value="{{ status_value }}" 
+                                            {% if status_filter == status_value %}selected{% endif %}>
+                                        {{ status_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Дата от</label>
+                                <input type="date" name="date_from" class="form-control" 
+                                       value="{{ date_from|default:'' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Дата до</label>
+                                <input type="date" name="date_to" class="form-control" 
+                                       value="{{ date_to|default:'' }}">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-funnel me-1"></i> Применить фильтры
+                                </button>
+                                <a href="{% url 'reservations:my_reservations' %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle me-1"></i> Сбросить
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Статистика</h5>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-calendar-check text-primary me-2"></i>
+                                Всего: <strong>{{ total_reservations }}</strong>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-clock text-warning me-2"></i>
+                                Ожидают: <strong>{{ pending_reservations }}</strong>
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Подтверждены: <strong>{{ confirmed_reservations }}</strong>
+                            </li>
+                            <li>
+                                <i class="bi bi-calendar-event text-info me-2"></i>
+                                Предстоящие: <strong>{{ upcoming_reservations }}</strong>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Уведомления -->
+        {% if unread_count > 0 %}
+        <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-bell me-2"></i>
+                    У вас <strong>{{ unread_count }}</strong> непрочитанных уведомлений
+                </div>
+                <div>
+                    <a href="?show_notifications=true" class="btn btn-sm btn-outline-warning me-2">
+                        <i class="bi bi-eye me-1"></i> Показать
+                    </a>
+                    <a href="?action=read_all" class="btn btn-sm btn-warning">
+                        <i class="bi bi-check-all me-1"></i> Отметить все как прочитанные
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Список бронирований -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Список бронирований</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if reservations %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Дата и время</th>
+                                <th>Столик</th>
+                                <th>Гостей</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in reservations %}
+                            <tr>
+                                <td>
+                                    <strong>{{ reservation.reservation_datetime|date:"d.m.Y H:i" }}</strong>
+                                    <div class="small text-muted">
+                                        {{ reservation.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                </td>
+                                <td>
+                                    {{ reservation.table.number }}
+                                    <div class="small text-muted">
+                                        {{ reservation.table.get_zone_display }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ reservation.guests }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ STATUS_COLORS.reservation.status }}">
+                                        {{ reservation.get_status_display }}
+                                    </span>
+                                    {% if reservation.can_be_cancelled %}
+                                    <div class="small text-muted mt-1">
+                                        Можно отменить до {{ reservation.get_cancellation_deadline|date:"H:i" }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'reservations:detail' reservation.id %}"
+                                           class="btn btn-outline-primary"
+                                           title="Подробнее">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        {% if reservation.can_be_cancelled %}
+                                        <button type="button" class="btn btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#cancelModal{{ reservation.id }}"
+                                                title="Отменить">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Модальное окно отмены -->
+                            {% if reservation.can_be_cancelled %}
+                            <div class="modal fade" id="cancelModal{{ reservation.id }}" tabindex="-1"
+                                 aria-labelledby="cancelModalLabel{{ reservation.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="cancelModalLabel{{ reservation.id }}">
+                                                Отмена бронирования
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                    aria-label="Close"></button>
+                                        </div>
+                                        <form method="post" action="{% url 'reservations:my_reservations' %}">
+                                            {% csrf_token %}
+                                            <div class="modal-body">
+                                                <p>Вы уверены, что хотите отменить бронирование?</p>
+                                                <div class="mb-3">
+                                                    <strong>Детали:</strong>
+                                                    <ul class="mb-3">
+                                                        <li>Столик: {{ reservation.table.number }}</li>
+                                                        <li>Дата: {{ reservation.reservation_datetime|date:"d.m.Y H:i" }}</li>
+                                                        <li>Гостей: {{ reservation.guests }}</li>
+                                                    </ul>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="cancel_reason{{ reservation.id }}"
+                                                           class="form-label">Причина отмены (необязательно):</label>
+                                                    <textarea class="form-control" id="cancel_reason{{ reservation.id }}"
+                                                              name="cancel_reason" rows="2"></textarea>
+                                                </div>
+                                                <input type="hidden" name="reservation_id" value="{{ reservation.id }}">
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary"
+                                                        data-bs-dismiss="modal">Отмена</button>
+                                                <button type="submit" class="btn btn-danger">Отменить бронирование</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация -->
+                {% if page_obj.has_other_pages %}
+                <div class="card-footer">
+                    <nav aria-label="Навигация по страницам">
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x fs-1 text-muted mb-3 d-block"></i>
+                    <h4>Бронирования не найдены</h4>
+                    <p class="text-muted mb-4">
+                        {% if status_filter != 'all' or date_from or date_to %}
+                        Попробуйте изменить параметры фильтрации
+                        {% else %}
+                        У вас еще нет бронирований
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'restaurant:availability' %}" class="btn btn-primary">
+                        <i class="bi bi-calendar-plus me-1"></i> Забронировать столик
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Быстрые действия -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calendar-plus fs-1 text-primary mb-3 d-block"></i>
+                        <h5>Новое бронирование</h5>
+                        <p class="text-muted">Забронируйте столик на удобное время</p>
+                        <a href="{% url 'reservations:create' %}" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-circle me-1"></i> Создать
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calendar-week fs-1 text-success mb-3 d-block"></i>
+                        <h5>Календарь</h5>
+                        <p class="text-muted">Просмотр бронирований в календаре</p>
+                        <a href="{% url 'reservations:calendar' %}" class="btn btn-success w-100">
+                            <i class="bi bi-calendar3 me-1"></i> Открыть
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-bell fs-1 text-warning mb-3 d-block"></i>
+                        <h5>Уведомления</h5>
+                        <p class="text-muted">Просмотр всех уведомлений</p>
+                        <a href="{% url 'reservations:notifications' %}" class="btn btn-warning w-100">
+                            <i class="bi bi-bell me-1"></i> Перейти
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

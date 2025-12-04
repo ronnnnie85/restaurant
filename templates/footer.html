@@ -1,0 +1,119 @@
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <h4 class="mb-4">
+                    <i class="bi bi-egg-fried me-2"></i>Ресторан "Гурман"
+                </h4>
+                <p class="mb-3">
+                    Искусство вкуса и гастрономических наслаждений.
+                    Мы создаем незабываемые моменты для наших гостей.
+                </p>
+                <div class="social-links">
+                    <a href="#"><i class="bi bi-instagram"></i></a>
+                    <a href="#"><i class="bi bi-facebook"></i></a>
+                    <a href="#"><i class="bi bi-twitter"></i></a>
+                    <a href="#"><i class="bi bi-telegram"></i></a>
+                    <a href="#"><i class="bi bi-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h5 class="mb-4">Меню</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="{% url 'restaurant:home' %}">Главная</a></li>
+                    <li class="mb-2"><a href="{% url 'restaurant:menu' %}">Наше меню</a></li>
+                    <li class="mb-2"><a href="{% url 'restaurant:tables' %}">Столики</a></li>
+                    <li class="mb-2"><a href="{% url 'restaurant:availability' %}">Бронирование</a></li>
+                    <li class="mb-2"><a href="{% url 'users:contact' %}">Контакты</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h5 class="mb-4">Контакты</h5>
+                {% if restaurant_info %}
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <i class="bi bi-geo-alt me-2"></i>
+                        {{ restaurant_info.address }}
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-telephone me-2"></i>
+                        {{ restaurant_info.phone }}
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-envelope me-2"></i>
+                        {{ restaurant_info.email }}
+                    </li>
+                    <li class="mb-3">
+                        <i class="bi bi-clock me-2"></i>
+                        {{ restaurant_info.opening_hours }}
+                    </li>
+                </ul>
+                {% else %}
+                <p class="text-muted">Информация о ресторане загружается...</p>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h5 class="mb-4">Подписка на новости</h5>
+                <p class="mb-3">Будьте в курсе наших новинок и специальных предложений!</p>
+                <form id="newsletterForm">
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control" placeholder="Ваш email" required>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                </form>
+                <div id="newsletterMessage" class="d-none alert alert-success mt-2"></div>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <div class="row">
+                <div class="col-md-6 text-md-start text-center mb-2 mb-md-0">
+                    &copy; {% now "Y" %} Ресторан "Гурман". Все права защищены.
+                </div>
+                <div class="col-md-6 text-md-end text-center">
+                    <a href="#" class="me-3">Политика конфиденциальности</a>
+                    <a href="#">Пользовательское соглашение</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Обработка формы подписки
+    document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email = this.querySelector('input[type="email"]').value;
+        const messageDiv = document.getElementById('newsletterMessage');
+
+        // Имитация отправки
+        messageDiv.textContent = 'Спасибо за подписку! Проверьте ваш email.';
+        messageDiv.classList.remove('d-none', 'alert-danger');
+        messageDiv.classList.add('alert-success');
+
+        // Очистка формы
+        this.reset();
+
+        // Скрыть сообщение через 5 секунд
+        setTimeout(() => {
+            messageDiv.classList.add('d-none');
+        }, 5000);
+    });
+
+    // Анимация при прокрутке
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+            navbar.style.padding = '0.5rem 0';
+            navbar.style.backgroundColor = 'rgba(26, 26, 26, 0.98)';
+        } else {
+            navbar.style.padding = '0.8rem 0';
+            navbar.style.backgroundColor = 'rgba(26, 26, 26, 0.95)';
+        }
+    });
+</script>

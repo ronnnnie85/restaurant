@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Вход в систему
+                        </h3>
+                        <p class="mb-0 mt-2">Добро пожаловать в ресторан "Гурман"</p>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            
+                            {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Пожалуйста, исправьте ошибки ниже.
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Поле username -->
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-person-fill me-1"></i>Имя пользователя или Email
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person"></i>
+                                    </span>
+                                    {{ form.username }}
+                                </div>
+                                {% if form.username.errors %}
+                                <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Поле пароля -->
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-lock-fill me-1"></i>Пароль
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-key"></i>
+                                    </span>
+                                    {{ form.password }}
+                                    <button class="btn btn-outline-secondary" type="button"
+                                            id="togglePassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                {% if form.password.errors %}
+                                <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Запомнить меня -->
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                                <label class="form-check-label" for="remember">
+                                    Запомнить меня
+                                </label>
+                            </div>
+
+                            <!-- Кнопка входа -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Войти
+                                </button>
+                            </div>
+
+                            <!-- Разделитель -->
+                            <div class="text-center my-4">
+                                <span class="bg-light px-3 text-muted">или</span>
+                            </div>
+
+                            <!-- Ссылки -->
+                            <div class="text-center">
+                                <a href="{% url 'users:password_reset' %}" class="d-block mb-2">
+                                    <i class="bi bi-key me-1"></i>Забыли пароль?
+                                </a>
+                                <p class="mb-0">
+                                    Нет аккаунта?
+                                    <a href="{% url 'users:register' %}" class="fw-bold">Зарегистрироваться</a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-footer text-center bg-light">
+                        <p class="mb-0 small text-muted">
+                            Вход позволяет бронировать столики, просматривать историю
+                            и получать специальные предложения.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Демо доступ -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-info-circle me-2"></i>Демо доступ
+                        </h6>
+                        <p class="card-text small">
+                            Для тестирования можно использовать:<br>
+                            <strong>Логин:</strong> demo@gourmet.ru<br>
+                            <strong>Пароль:</strong> demo123
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация -->
+            <div class="col-md-6 col-lg-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">
+                            <i class="bi bi-star-fill text-warning me-2"></i>Преимущества аккаунта
+                        </h4>
+
+                        <div class="mb-4">
+                            <div class="d-flex mb-3">
+                                <div class="feature-icon me-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+                                <div>
+                                    <h5>Быстрое бронирование</h5>
+                                    <p class="text-muted mb-0">
+                                        Сохраняйте данные для повторных бронирований
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-3">
+                                <div class="feature-icon me-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-bell"></i>
+                                </div>
+                                <div>
+                                    <h5>Уведомления</h5>
+                                    <p class="text-muted mb-0">
+                                        Получайте напоминания о бронированиях
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-3">
+                                <div class="feature-icon me-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-gift"></i>
+                                </div>
+                                <div>
+                                    <h5>Специальные предложения</h5>
+                                    <p class="text-muted mb-0">
+                                        Доступ к акциям и скидкам для постоянных клиентов
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex">
+                                <div class="feature-icon me-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                                <div>
+                                    <h5>История посещений</h5>
+                                    <p class="text-muted mb-0">
+                                        Отслеживайте все ваши визиты в ресторан
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-shield-check me-2"></i>
+                            Ваши данные защищены и не передаются третьим лицам
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Показать/скрыть пароль
+        const togglePassword = document.getElementById('togglePassword');
+        // Ищем поле пароля по name атрибуту
+        const passwordField = document.querySelector('input[name="password"]');
+
+        if (togglePassword && passwordField) {
+            togglePassword.addEventListener('click', function() {
+                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordField.setAttribute('type', type);
+                this.querySelector('i').className = type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+            });
+        }
+
+        // Автофокус на поле username
+        const usernameField = document.querySelector('input[name="username"]');
+        if (usernameField) {
+            usernameField.focus();
+        }
+
+        // Автозаполнение демо данных (опционально, для удобства тестирования)
+        const demoLoginBtn = document.getElementById('demoLogin');
+        if (demoLoginBtn) {
+            demoLoginBtn.addEventListener('click', function() {
+                document.querySelector('input[name="username"]').value = 'demo@gourmet.ru';
+                document.querySelector('input[name="password"]').value = 'demo123';
+            });
+        }
+    });
+</script>
+{% endblock %}

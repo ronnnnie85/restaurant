@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Создание бронирования - Ресторан "Гурман"{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="bi bi-calendar-plus me-2"></i>Создание бронирования
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Информация о выбранном столике -->
+                        {% if selected_table %}
+                        <div class="alert alert-info mb-4">
+                            <h5 class="alert-heading">
+                                <i class="bi bi-table me-2"></i>Выбранный столик
+                            </h5>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Номер:</strong> {{ selected_table.number }}</p>
+                                    <p class="mb-1"><strong>Зона:</strong> {{ selected_table.get_zone_display }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Вместимость:</strong> {{ selected_table.capacity }} чел.</p>
+                                    <p class="mb-0"><strong>Рекомендовано:</strong> {{ selected_table.min_guests }}-{{ selected_table.max_guests }} чел.</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Форма бронирования -->
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                <p class="mb-1">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <!-- Поля даты и времени -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            <i class="bi bi-calendar me-1"></i>Дата бронирования
+                                        </label>
+                                        {{ form.reservation_date }}
+                                        {% if form.reservation_date.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.reservation_date.errors }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            <i class="bi bi-clock me-1"></i>Время бронирования
+                                        </label>
+                                        {{ form.reservation_time }}
+                                        {% if form.reservation_time.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.reservation_time.errors }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Поле выбора столика -->
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="bi bi-table me-1"></i>Выберите столик
+                                </label>
+                                {{ form.table }}
+                                {% if form.table.errors %}
+                                <div class="text-danger small mt-1">{{ form.table.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Если вы не видите нужный столик, проверьте его доступность на
+                                    <a href="{% url 'restaurant:availability' %}">странице проверки</a>.
+                                </div>
+                            </div>
+
+                            <!-- Количество гостей -->
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="bi bi-people me-1"></i>Количество гостей
+                                </label>
+                                {{ form.guests }}
+                                {% if form.guests.errors %}
+                                <div class="text-danger small mt-1">{{ form.guests.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Особые пожелания -->
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="bi bi-chat-text me-1"></i>Особые пожелания
+                                </label>
+                                {{ form.special_requests }}
+                                {% if form.special_requests.errors %}
+                                <div class="text-danger small mt-1">{{ form.special_requests.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Аллергии, диетические предпочтения, особые события и т.д.
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{% url 'restaurant:availability' %}" class="btn btn-outline-secondary me-md-2">
+                                    <i class="bi bi-arrow-left me-1"></i> Назад
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i> Забронировать
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Информация о бронировании -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-info-circle me-2"></i>Правила бронирования
+                        </h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Бронирование подтверждается администратором в течение 2 часов
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Отмена возможна за 2 часа до бронирования
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Рекомендуем прибыть за 15 минут до указанного времени
+                            </li>
+                            <li>
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Стандартное время бронирования — 2 часа
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Устанавливаем минимальную дату как сегодня
+        const today = new Date().toISOString().split('T')[0];
+
+        // Находим поле даты по имени класса
+        const dateField = document.querySelector('input[name="reservation_date"]');
+        if (dateField) {
+            dateField.min = today;
+
+            // Если поле пустое, устанавливаем завтрашнюю дату
+            if (!dateField.value) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                dateField.value = tomorrow.toISOString().split('T')[0];
+            }
+        }
+
+        // Устанавливаем ограничения для времени
+        const timeField = document.querySelector('input[name="reservation_time"]');
+        if (timeField) {
+            timeField.min = '12:00';
+            timeField.max = '22:00';
+            if (!timeField.value) {
+                timeField.value = '19:00';
+            }
+        }
+
+        // Динамическая проверка вместимости столика
+        const guestsField = document.querySelector('input[name="guests"]');
+        const tableField = document.querySelector('select[name="table"]');
+
+        function validateCapacity() {
+            if (tableField && tableField.value && guestsField && guestsField.value) {
+                const selectedOption = tableField.options[tableField.selectedIndex];
+                const guests = parseInt(guestsField.value);
+
+                // Проверяем значение гостей
+                if (guests < 1) {
+                    guestsField.setCustomValidity('Минимальное количество гостей: 1');
+                    return;
+                }
+
+                if (guests > 20) {
+                    guestsField.setCustomValidity('Максимальное количество гостей: 20');
+                    return;
+                }
+
+                // Если все нормально, очищаем сообщение об ошибке
+                guestsField.setCustomValidity('');
+            }
+        }
+
+        if (guestsField && tableField) {
+            guestsField.addEventListener('input', validateCapacity);
+            tableField.addEventListener('change', validateCapacity);
+        }
+    });
+</script>
+{% endblock %}
