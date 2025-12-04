@@ -72,9 +72,9 @@ class CreateReservationView(LoginRequiredMixin, CreateView):
             notification_type="reservation_confirmation",
             title="Бронирование создано",
             message=(
-                f'Ваше бронирование на '
+                f"Ваше бронирование на "
                 f'{self.object.reservation_datetime.strftime("%d.%m.%Y %H:%M")} '
-                f'создано и ожидает подтверждения.'
+                f"создано и ожидает подтверждения."
             ),
         )
 
@@ -232,9 +232,7 @@ class ReservationDetailView(LoginRequiredMixin, DetailView):
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
         if "cancel" in request.POST:
-            cancel_form = ReservationCancelForm(
-                request.POST, reservation=self.object
-            )
+            cancel_form = ReservationCancelForm(request.POST, reservation=self.object)
             if cancel_form.is_valid():
                 reason = cancel_form.cleaned_data.get("reason", "")
                 if self.object.cancel(user=request.user, reason=reason):
@@ -285,7 +283,9 @@ class ReservationCalendarView(LoginRequiredMixin, TemplateView):
         if month == 12:
             end_date = datetime(year + 1, 1, 1, tzinfo=timezone.get_current_timezone())
         else:
-            end_date = datetime(year, month + 1, 1, tzinfo=timezone.get_current_timezone())
+            end_date = datetime(
+                year, month + 1, 1, tzinfo=timezone.get_current_timezone()
+            )
 
         reservations = (
             Reservation.objects.filter(
@@ -342,9 +342,7 @@ class NotificationsView(LoginRequiredMixin, TemplateView):
             try:
                 notification = user.notifications.get(id=notification_id)
                 notification.mark_as_read()
-                messages.success(
-                    self.request, "Уведомление отмечено как прочитанное."
-                )
+                messages.success(self.request, "Уведомление отмечено как прочитанное.")
             except Notification.DoesNotExist:
                 messages.error(self.request, "Уведомление не найдено.")
             return True

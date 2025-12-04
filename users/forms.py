@@ -98,14 +98,23 @@ class UserProfileExtraForm(forms.ModelForm):
         fields = (
             "address",
             "city",
-            "postal_code",
             "newsletter_subscription",
             "sms_notifications",
         )
         widgets = {
-            "address": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
-            "city": forms.TextInput(attrs={"class": "form-control"}),
-            "postal_code": forms.TextInput(attrs={"class": "form-control"}),
+            "address": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 2,
+                    "placeholder": "Ваш адрес",
+                }
+            ),
+            "city": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Город",
+                }
+            ),
             "newsletter_subscription": forms.CheckboxInput(
                 attrs={"class": "form-check-input"}
             ),

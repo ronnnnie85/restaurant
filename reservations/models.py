@@ -17,10 +17,10 @@ class Reservation(models.Model):
 
     # Единый источник истинны для цветов статусов
     STATUS_COLORS = {
-        "pending": "warning",   # желтый
+        "pending": "warning",  # желтый
         "confirmed": "success",  # зелёный
-        "cancelled": "danger",   # красный
-        "completed": "info",     # синий
+        "cancelled": "danger",  # красный
+        "completed": "info",  # синий
     }
 
     user = models.ForeignKey(
@@ -82,8 +82,8 @@ class Reservation(models.Model):
 
     def __str__(self):
         return (
-            f'Бронирование #{self.id} - '
-            f'{self.user.username} - '
+            f"Бронирование #{self.id} - "
+            f"{self.user.username} - "
             f'{self.reservation_datetime.strftime("%d.%m.%Y %H:%M")}'
         )
 
@@ -134,9 +134,9 @@ class Reservation(models.Model):
                 notification_type="reservation_cancellation",
                 title="Бронирование отменено",
                 message=(
-                    f'Ваше бронирование на '
+                    f"Ваше бронирование на "
                     f'{self.reservation_datetime.strftime("%d.%m.%Y %H:%M")} '
-                    f'отменено.'
+                    f"отменено."
                 ),
             )
 
