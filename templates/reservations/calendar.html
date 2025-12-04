@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load reservation_extras %}
 
 {% block title %}Календарь бронирований - Ресторан "Гурман"{% endblock %}
 
@@ -10,149 +11,106 @@
                 <h1 class="section-title">
                     <i class="bi bi-calendar-week me-2"></i>Календарь бронирований
                 </h1>
-                <p class="lead">Просмотр ваших бронирований в календарном виде</p>
+                <p class="lead">
+                    Просмотр ваших бронирований в календарном виде
+                </p>
             </div>
         </div>
 
         <!-- Навигация по месяцам -->
         <div class="card mb-4">
-            <div class="card-body">
-                <div class="row align-items-center">
-                    <div class="col-md-4">
-                        <a href="?year={{ prev_year }}&month={{ prev_month }}" 
-                           class="btn btn-outline-primary">
-                            <i class="bi bi-chevron-left me-1"></i> Предыдущий месяц
-                        </a>
-                    </div>
-                    <div class="col-md-4 text-center">
-                        <h3 class="mb-0">{{ month_name }} {{ year }}</h3>
-                    </div>
-                    <div class="col-md-4 text-end">
-                        <a href="?year={{ next_year }}&month={{ next_month }}" 
-                           class="btn btn-outline-primary">
-                            Следующий месяц <i class="bi bi-chevron-right ms-1"></i>
-                        </a>
-                    </div>
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="?year={{ prev_month.year }}&month={{ prev_month.month }}"
+                       class="btn btn-outline-secondary btn-sm me-2">
+                        <i class="bi bi-chevron-left"></i> Предыдущий месяц
+                    </a>
+                    <a href="?year={{ next_month.year }}&month={{ next_month.month }}"
+                       class="btn btn-outline-secondary btn-sm">
+                        Следующий месяц <i class="bi bi-chevron-right"></i>
+                    </a>
                 </div>
+                <h4 class="mb-0">
+                    {{ current_month|date:"F Y" }}
+                </h4>
+                <button class="btn btn-outline-primary btn-sm"
+                        type="button"
+                        onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> Печать
+                </button>
             </div>
         </div>
 
-        <!-- Календарь -->
-        <div class="card">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered text-center">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Пн</th>
-                                <th>Вт</th>
-                                <th>Ср</th>
-                                <th>Чт</th>
-                                <th>Пт</th>
-                                <th>Сб</th>
-                                <th>Вс</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for week in calendar %}
-                            <tr>
-                                {% for day in week %}
-                                <td class="calendar-day {% if day == 0 %}bg-light{% endif %}" 
-                                    style="height: 120px; vertical-align: top;">
-                                    {% if day != 0 %}
-                                    <div class="day-number mb-2">
-                                        {% if day == today.day and month == today.month and year == today.year %}
-                                        <span class="badge bg-primary rounded-circle p-2">{{ day }}</span>
-                                        {% else %}
-                                        <strong>{{ day }}</strong>
-                                        {% endif %}
-                                    </div>
-                                    
-                                    <!-- Бронирования на этот день -->
-                                    {% if day in reservations_by_day %}
-                                    <div class="reservations-list">
-                                        {% for reservation in reservations_by_day|get_item:day %}
-                                        <div class="reservation-item mb-1 p-1 rounded small
-                                                    {% if reservation.status == 'confirmed' %}bg-success text-white
-                                                    {% elif reservation.status == 'pending' %}bg-warning text-dark
-                                                    {% elif reservation.status == 'cancelled' %}bg-danger text-white
-                                                    {% else %}bg-secondary text-white{% endif %}">
-                                            <div class="d-flex justify-content-between">
-                                                <small>
-                                                    <i class="bi bi-clock"></i> 
-                                                    {{ reservation.reservation_datetime|time:"H:i" }}
-                                                </small>
-                                                <small>#{{ reservation.table.number }}</small>
-                                            </div>
-                                            <div class="text-truncate" style="font-size: 0.7rem;">
-                                                {{ reservation.guests }} чел.
-                                            </div>
-                                        </div>
+        <div class="row">
+            <!-- Календарь -->
+            <div class="col-lg-8 mb-4">
+                <div class="card">
+                    <div class="card-body table-responsive">
+                        <table class="table table-bordered calendar-table mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    {% for weekday in weekdays %}
+                                        <th class="text-center">{{ weekday }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for week in calendar_days %}
+                                    <tr>
+                                        {% for day in week %}
+                                            <td class="align-top" style="height: 120px;">
+                                                {% if day %}
+                                                    <div class="d-flex justify-content-between mb-1">
+                                                        <strong>{{ day.day }}</strong>
+                                                    </div>
+
+                                                    {% with day_reservations=reservations_by_day|get_item:day %}
+                                                        {% if day_reservations %}
+                                                            <div class="small">
+                                                                {% for reservation in day_reservations %}
+                                                                    <div class="mb-1 p-1 rounded
+                                                                        text-white
+                                                                        bg-{{ STATUS_COLORS|get_item:reservation.status }}">
+                                                                        <div class="fw-semibold">
+                                                                            {{ reservation.reservation_datetime|date:"H:i" }}
+                                                                        </div>
+                                                                        <div class="text-truncate">
+                                                                            Столик №{{ reservation.table.number }},
+                                                                            {{ reservation.guests }} чел.
+                                                                        </div>
+                                                                    </div>
+                                                                {% endfor %}
+                                                            </div>
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                {% endif %}
+                                            </td>
                                         {% endfor %}
-                                    </div>
-                                    {% endif %}
-                                    {% endif %}
-                                </td>
+                                    </tr>
                                 {% endfor %}
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Легенда -->
-        <div class="row mt-4">
-            <div class="col-md-8">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="bi bi-info-circle me-2"></i>Легенда
-                        </h5>
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="d-flex align-items-center mb-2">
-                                    <span class="badge bg-success me-2" style="width: 20px; height: 20px;"></span>
-                                    <span>Подтвержденные</span>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="d-flex align-items-center mb-2">
-                                    <span class="badge bg-warning me-2" style="width: 20px; height: 20px;"></span>
-                                    <span>Ожидают</span>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="d-flex align-items-center mb-2">
-                                    <span class="badge bg-danger me-2" style="width: 20px; height: 20px;"></span>
-                                    <span>Отмененные</span>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="d-flex align-items-center mb-2">
-                                    <span class="badge bg-primary rounded-circle me-2" style="width: 20px; height: 20px;"></span>
-                                    <span>Сегодня</span>
-                                </div>
-                            </div>
-                        </div>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card">
+
+            <!-- Статистика по статусам -->
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100">
                     <div class="card-body">
                         <h5 class="card-title">
                             <i class="bi bi-bar-chart me-2"></i>Статистика по статусам
                         </h5>
                         <ul class="list-unstyled mb-0">
                             {% for status_code, status_data in status_counts.items %}
-                            <li class="mb-1">
-                                <span class="badge bg-{{ STATUS_COLORS.status_code }} me-2">
-                                    {{ status_data.count }}
-                                </span>
-                                {{ status_data.name }}
-                            </li>
+                                <li class="mb-1 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-{{ STATUS_COLORS|get_item:status_code }} me-2">
+                                            {{ status_data.count }}
+                                        </span>
+                                        {{ status_data.name }}
+                                    </div>
+                                </li>
                             {% endfor %}
                         </ul>
                     </div>
@@ -160,129 +118,13 @@
             </div>
         </div>
 
-        <!-- Быстрые действия -->
-        <div class="row mt-4">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="bi bi-calendar-plus me-2"></i>Быстрое бронирование
-                        </h5>
-                        <p class="card-text">Забронируйте столик на ближайшие дни</p>
-                        <div class="d-flex gap-2">
-                            {% with tomorrow=today|add:1 %}
-                            <a href="{% url 'restaurant:availability' %}?date={{ tomorrow|date:'Y-m-d' }}&time=19:00" 
-                               class="btn btn-outline-primary btn-sm">
-                                На завтра
-                            </a>
-                            {% endwith %}
-                            {% with weekend=today|add:5 %}
-                            <a href="{% url 'restaurant:availability' %}?date={{ weekend|date:'Y-m-d' }}&time=20:00" 
-                               class="btn btn-outline-primary btn-sm">
-                                На выходные
-                            </a>
-                            {% endwith %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="bi bi-download me-2"></i>Экспорт
-                        </h5>
-                        <p class="card-text">Сохраните ваши бронирования</p>
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-outline-secondary btn-sm" onclick="printCalendar()">
-                                <i class="bi bi-printer me-1"></i> Печать
-                            </button>
-                            <button class="btn btn-outline-secondary btn-sm" onclick="exportToPDF()">
-                                <i class="bi bi-file-pdf me-1"></i> PDF
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </section>
 
 <style>
-.calendar-day {
-    position: relative;
-    transition: all 0.2s ease;
-}
-
-.calendar-day:hover {
-    background-color: #f8f9fa !important;
-    transform: scale(1.02);
-    z-index: 1;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.reservation-item {
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.reservation-item:hover {
-    opacity: 0.9;
-    transform: translateX(2px);
-}
-
-.day-number {
-    text-align: right;
-    padding-right: 5px;
-}
-
-@media print {
-    .btn, .card-footer, .navbar, .footer {
-        display: none !important;
+    .calendar-table td {
+        width: 14.28%;
+        vertical-align: top;
     }
-    
-    .calendar-day {
-        height: 100px !important;
-        page-break-inside: avoid;
-    }
-}
 </style>
-
-{% block extra_js %}
-<script>
-    // Создаем фильтр для шаблона
-    function get_item(dictionary, key) {
-        return dictionary[key];
-    }
-    
-    // Присваиваем функцию глобально для использования в шаблоне
-    window.get_item = get_item;
-    
-    function printCalendar() {
-        window.print();
-    }
-    
-    function exportToPDF() {
-        alert('Функция экспорта в PDF будет реализована в следующей версии');
-        // Здесь можно реализовать экспорт через jsPDF
-    }
-    
-    // Обработка кликов по бронированиям в календаре
-    document.addEventListener('DOMContentLoaded', function() {
-        const reservationItems = document.querySelectorAll('.reservation-item');
-        reservationItems.forEach(item => {
-            item.addEventListener('click', function() {
-                // Можно реализовать показ деталей бронирования
-                // через модальное окно или переход на страницу
-            });
-        });
-        
-        // Автоматическая прокрутка к текущему дню
-        const todayElement = document.querySelector('.badge.bg-primary.rounded-circle');
-        if (todayElement) {
-            todayElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    });
-</script>
-{% endblock %}
 {% endblock %}

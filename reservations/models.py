@@ -1,10 +1,6 @@
 from django.db import models
 from users.models import User
 from restaurant.models import Table
-
-from django.db import models
-from users.models import User
-from restaurant.models import Table
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -18,6 +14,14 @@ class Reservation(models.Model):
         ("cancelled", "Отменено"),
         ("completed", "Завершено"),
     ]
+
+    # Единый источник истинны для цветов статусов
+    STATUS_COLORS = {
+        "pending": "warning",   # желтый
+        "confirmed": "success",  # зелёный
+        "cancelled": "danger",   # красный
+        "completed": "info",     # синий
+    }
 
     user = models.ForeignKey(
         User,
@@ -77,41 +81,73 @@ class Reservation(models.Model):
         ]
 
     def __str__(self):
-        return f'Бронирование #{self.id} - {self.user.username} - {self.reservation_datetime.strftime("%d.%m.%Y %H:%M")}'
+        return (
+            f'Бронирование #{self.id} - '
+            f'{self.user.username} - '
+            f'{self.reservation_datetime.strftime("%d.%m.%Y %H:%M")}'
+        )
 
     def can_be_cancelled(self):
         """
         Проверяет, можно ли отменить бронирование.
         Отмена возможна за 2 часа до времени бронирования.
         """
-        if self.status != "pending" and self.status != "confirmed":
+        if self.status not in ("pending", "confirmed"):
             return False
 
         time_difference = self.reservation_datetime - timezone.now()
         return time_difference.total_seconds() > 7200  # 2 часа в секундах
 
-    def cancel(self):
+    def cancel(self, user=None, reason: str = "") -> bool:
         """
-        Отменить бронирование.
-        Возвращает True если отмена успешна, False если невозможно отменить.
-        """
-        if self.can_be_cancelled():
-            self.status = "cancelled"
-            self.save()
-            return True
-        return False
+        Отменяет бронирование, если это возможно.
+        Вся бизнес-логика отмены сосредоточена здесь:
+        - проверка времени (can_be_cancelled)
+        - смена статуса
+        - запись причины отмены
+        - создание уведомления.
 
-    def get_status_color(self):
+        Возвращает True, если отмена успешна, иначе False.
+        """
+        if not self.can_be_cancelled():
+            return False
+
+        # Меняем статус
+        self.status = "cancelled"
+
+        # Сохраняем причину в special_requests (не затирая старый текст)
+        if reason:
+            reason_text = f"Причина отмены: {reason}\n\n"
+            self.special_requests = f"{reason_text}{self.special_requests or ''}"
+
+        self.save()
+
+        # По умолчанию используем владельца бронирования
+        if user is None:
+            user = self.user
+
+        # Создаём уведомление только если есть пользователь
+        if user is not None:
+            Notification.objects.create(
+                user=user,
+                reservation=self,
+                notification_type="reservation_cancellation",
+                title="Бронирование отменено",
+                message=(
+                    f'Ваше бронирование на '
+                    f'{self.reservation_datetime.strftime("%d.%m.%Y %H:%M")} '
+                    f'отменено.'
+                ),
+            )
+
+        return True
+
+    def get_status_color(self) -> str:
         """
         Возвращает цвет статуса для отображения в интерфейсе.
+        Берётся из единого словаря STATUS_COLORS.
         """
-        colors = {
-            "pending": "warning",  # желтый
-            "confirmed": "success",  # зеленый
-            "cancelled": "danger",  # красный
-            "completed": "info",  # синий
-        }
-        return colors.get(self.status, "secondary")
+        return self.STATUS_COLORS.get(self.status, "secondary")
 
     def is_upcoming(self):
         """
@@ -160,7 +196,10 @@ class Reservation(models.Model):
 
         if days == 0:
             if hours < 24:
-                return f"через {hours} час{'а' if 2 <= hours % 10 <= 4 and not 12 <= hours <= 14 else '' if hours % 10 == 1 and hours != 11 else 'ов'}"
+                return (
+                    f"через {hours} час"
+                    f"{'а' if 2 <= hours % 10 <= 4 and not 12 <= hours <= 14 else '' if hours % 10 == 1 and hours != 11 else 'ов'}"
+                )
             return "сегодня"
         elif days == 1:
             return "завтра"
@@ -174,69 +213,7 @@ class Reservation(models.Model):
         Возвращает продолжительность бронирования.
         По умолчанию 2 часа, но может быть расширена.
         """
-        # В реальном приложении это может быть поле в модели
-        return timedelta(hours=2)
-
-    def get_end_datetime(self):
-        """
-        Возвращает дату и время окончания бронирования.
-        """
-        return self.reservation_datetime + self.get_duration()
-
-    def get_cancellation_deadline(self):
-        """
-        Возвращает крайний срок для отмены бронирования.
-        """
-        return self.reservation_datetime - timedelta(hours=2)
-
-    def can_be_modified(self):
-        """
-        Проверяет, можно ли изменить бронирование.
-        Изменение возможно за 3 часа до бронирования.
-        """
-        if self.status != "pending" and self.status != "confirmed":
-            return False
-
-        time_difference = self.reservation_datetime - timezone.now()
-        return time_difference.total_seconds() > 10800  # 3 часа
-
-    def mark_as_completed(self):
-        """
-        Пометить бронирование как завершенное.
-        """
-        if self.is_past() and self.status in ["pending", "confirmed"]:
-            self.status = "completed"
-            self.save()
-            return True
-        return False
-
-    def get_formatted_datetime(self):
-        """
-        Возвращает отформатированную дату и время бронирования.
-        """
-        return self.reservation_datetime.strftime("%d.%m.%Y %H:%M")
-
-    def get_formatted_date(self):
-        """
-        Возвращает только дату бронирования.
-        """
-        return self.reservation_datetime.strftime("%d.%m.%Y")
-
-    def get_formatted_time(self):
-        """
-        Возвращает только время бронирования.
-        """
-        return self.reservation_datetime.strftime("%H:%M")
-
-    @property
-    def is_confirmed(self):
-        """Является ли бронирование подтвержденным."""
-        return self.status == "confirmed"
-
-    @property
-    def is_pending(self):
-        """Ожидает ли бронирование подтверждения."""
-        return self.status == "pending"
+        return timezone.timedelta(hours=2)
 
     @property
     def is_cancelled(self):
@@ -285,7 +262,10 @@ class Notification(models.Model):
         help_text="Краткий заголовок уведомления",
         max_length=200,
     )
-    message = models.TextField(verbose_name="Сообщение", help_text="Текст уведомления")
+    message = models.TextField(
+        verbose_name="Сообщение",
+        help_text="Текст уведомления",
+    )
     is_read = models.BooleanField(
         verbose_name="Прочитано",
         help_text="Прочитано ли уведомление пользователем",
