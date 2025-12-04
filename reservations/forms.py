@@ -122,6 +122,32 @@ class ReservationForm(forms.ModelForm):
             reservation.save()
         return reservation
 
+    def check_availability(self):
+        """Проверка доступности столика (для отдельной страницы проверки)."""
+        cleaned_data = self.cleaned_data
+        reservation_date = cleaned_data.get('reservation_date')
+        reservation_time = cleaned_data.get('reservation_time')
+        table = cleaned_data.get('table')
+
+        if reservation_date and reservation_time and table:
+            reservation_datetime = timezone.make_aware(
+                timezone.datetime.combine(reservation_date, reservation_time)
+            )
+
+            # Проверяем доступность
+            start_time = reservation_datetime - timedelta(hours=2)
+            end_time = reservation_datetime + timedelta(hours=2)
+
+            conflicting_reservations = Reservation.objects.filter(
+                table=table,
+                reservation_datetime__range=(start_time, end_time),
+                status__in=['pending', 'confirmed']
+            ).exists()
+
+            return not conflicting_reservations
+
+        return False
+
 
 class ReservationCancelForm(forms.Form):
     """Форма отмены бронирования."""

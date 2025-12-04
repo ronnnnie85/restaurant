@@ -1,10 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
-from django.views.generic import CreateView, TemplateView
+from django.views.generic import CreateView, TemplateView, DetailView, View, FormView
 from django.urls import reverse_lazy
-from django.utils.decorators import method_decorator
-from django.http import JsonResponse
 from django.utils import timezone
 from datetime import datetime, timedelta
 from .models import Reservation, Notification
@@ -12,8 +10,7 @@ from .forms import ReservationForm, ReservationCancelForm
 from restaurant.models import Table
 
 
-@method_decorator(login_required, name='dispatch')
-class CreateReservationView(CreateView):
+class CreateReservationView(LoginRequiredMixin, CreateView):
     """Представление для создания бронирования."""
 
     model = Reservation
@@ -26,6 +23,7 @@ class CreateReservationView(CreateView):
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
 
+        # Получаем параметры из GET или сессии
         table_id = self.request.GET.get('table_id') or self.request.session.get('selected_table_id')
         reservation_date = self.request.GET.get('date') or self.request.session.get('selected_date')
         reservation_time = self.request.GET.get('time') or self.request.session.get('selected_time')
@@ -34,10 +32,6 @@ class CreateReservationView(CreateView):
             kwargs['table_id'] = table_id
             kwargs['reservation_date'] = reservation_date
             kwargs['reservation_time'] = reservation_time
-
-            self.request.session['selected_table_id'] = table_id
-            self.request.session['selected_date'] = reservation_date
-            self.request.session['selected_time'] = reservation_time
 
         return kwargs
 
@@ -68,11 +62,6 @@ class CreateReservationView(CreateView):
             message=f'Ваше бронирование на {self.object.reservation_datetime.strftime("%d.%m.%Y %H:%M")} создано и ожидает подтверждения.'
         )
 
-        # Очищаем сессию
-        for key in ['selected_table_id', 'selected_date', 'selected_time']:
-            if key in self.request.session:
-                del self.request.session[key]
-
         messages.success(self.request,
                          'Бронирование успешно создано! Мы свяжемся с вами для подтверждения.')
 
@@ -84,8 +73,33 @@ class CreateReservationView(CreateView):
         return super().form_invalid(form)
 
 
-@method_decorator(login_required, name='dispatch')
-class MyReservationsView(TemplateView):
+class CheckAvailabilityView(LoginRequiredMixin, FormView):
+    """Проверка доступности столиков (отдельная страница)."""
+
+    template_name = 'reservations/check_availability.html'
+    form_class = ReservationForm  # Используем ту же форму, но для проверки
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        """После проверки доступности перенаправляем на создание бронирования."""
+        # Сохраняем параметры в сессии
+        reservation_date = form.cleaned_data.get('reservation_date')
+        reservation_time = form.cleaned_data.get('reservation_time')
+        table = form.cleaned_data.get('table')
+
+        if reservation_date and reservation_time and table:
+            self.request.session['selected_table_id'] = table.id
+            self.request.session['selected_date'] = reservation_date.strftime('%Y-%m-%d')
+            self.request.session['selected_time'] = reservation_time.strftime('%H:%M')
+
+        return redirect('reservations:create')
+
+
+class MyReservationsView(LoginRequiredMixin, TemplateView):
     """Представление для просмотра своих бронирований."""
 
     template_name = 'reservations/my_reservations.html'
@@ -95,74 +109,198 @@ class MyReservationsView(TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
 
+        # Обработка действия с уведомлениями
+        action = self.request.GET.get('action')
+        notification_id = self.request.GET.get('notification_id')
+
+        if action == 'read' and notification_id:
+            try:
+                notification = Notification.objects.get(
+                    id=notification_id,
+                    user=user
+                )
+                notification.is_read = True
+                notification.save()
+                messages.success(self.request, 'Уведомление отмечено как прочитанное.')
+            except Notification.DoesNotExist:
+                messages.error(self.request, 'Уведомление не найдено.')
+
+        elif action == 'read_all':
+            count = user.notifications.filter(is_read=False).update(is_read=True)
+            if count > 0:
+                messages.success(self.request, f'Все уведомления ({count}) отмечены как прочитанные.')
+
         # Получаем бронирования с фильтрацией по статусу
         status_filter = self.request.GET.get('status', 'all')
-        reservations = user.reservations.all().order_by('-reservation_datetime')
+        reservations = user.reservations.all().select_related('table').order_by('-reservation_datetime')
 
         if status_filter != 'all':
             reservations = reservations.filter(status=status_filter)
 
+        # Получаем даты для фильтрации
+        date_from = self.request.GET.get('date_from')
+        date_to = self.request.GET.get('date_to')
+
+        if date_from:
+            try:
+                from_date = datetime.strptime(date_from, '%Y-%m-%d').date()
+                reservations = reservations.filter(reservation_datetime__date__gte=from_date)
+                context['date_from'] = date_from
+            except ValueError:
+                messages.error(self.request, 'Неверный формат даты "от".')
+
+        if date_to:
+            try:
+                to_date = datetime.strptime(date_to, '%Y-%m-%d').date()
+                reservations = reservations.filter(reservation_datetime__date__lte=to_date)
+                context['date_to'] = date_to
+            except ValueError:
+                messages.error(self.request, 'Неверный формат даты "до".')
+
         # Пагинация
-        from django.core.paginator import Paginator
+        page_number = self.request.GET.get('page', 1)
         paginator = Paginator(reservations, 10)
-        page_number = self.request.GET.get('page')
-        page_obj = paginator.get_page(page_number)
 
-        context['page_obj'] = page_obj
-        context['reservations'] = page_obj.object_list
-        context['status_filter'] = status_filter
-        context['status_choices'] = [
-            ('all', 'Все'),
-            ('pending', 'Ожидание'),
-            ('confirmed', 'Подтверждено'),
-            ('cancelled', 'Отменено'),
-            ('completed', 'Завершено'),
-        ]
+        try:
+            page_obj = paginator.page(page_number)
+        except PageNotAnInteger:
+            page_obj = paginator.page(1)
+        except EmptyPage:
+            page_obj = paginator.page(paginator.num_pages)
 
-        # Непрочитанные уведомления
-        notifications = user.notifications.filter(is_read=False).order_by('-created_at')[:10]
-        context['notifications'] = notifications
+        # Статистика
+        total_reservations = user.reservations.count()
+        pending_reservations = user.reservations.filter(status='pending').count()
+        confirmed_reservations = user.reservations.filter(status='confirmed').count()
+        upcoming_reservations = user.reservations.filter(
+            status__in=['pending', 'confirmed'],
+            reservation_datetime__gte=timezone.now()
+        ).count()
+
+        # Уведомления
+        show_notifications = self.request.GET.get('show_notifications', False)
+        if show_notifications:
+            # Помечаем все как прочитанные при явном запросе показа
+            unread_count = user.notifications.filter(is_read=False).count()
+            if unread_count > 0:
+                user.notifications.filter(is_read=False).update(is_read=True)
+                messages.info(self.request, f'Помечено как прочитанные: {unread_count} уведомлений')
+
+        # Получаем уведомления для отображения
+        notifications = user.notifications.all().order_by('-created_at')[:10]
+        unread_count = user.notifications.filter(is_read=False).count()
+
+        context.update({
+            'page_obj': page_obj,
+            'reservations': page_obj.object_list,
+            'status_filter': status_filter,
+            'date_from': date_from,
+            'date_to': date_to,
+            'status_choices': [
+                ('all', 'Все бронирования'),
+                ('pending', 'Ожидание подтверждения'),
+                ('confirmed', 'Подтвержденные'),
+                ('cancelled', 'Отмененные'),
+                ('completed', 'Завершенные'),
+            ],
+            'notifications': notifications,
+            'unread_count': unread_count,
+            'show_notifications': show_notifications,
+            'total_reservations': total_reservations,
+            'pending_reservations': pending_reservations,
+            'confirmed_reservations': confirmed_reservations,
+            'upcoming_reservations': upcoming_reservations,
+            'today': timezone.now().date(),
+            'STATUS_COLORS': {
+                'pending': 'warning',
+                'confirmed': 'success',
+                'cancelled': 'danger',
+                'completed': 'info',
+            }
+        })
 
         return context
 
+    def post(self, request, *args, **kwargs):
+        """Обработка POST запросов (отмена бронирования со страницы списка)."""
+        user = request.user
+        reservation_id = request.POST.get('reservation_id')
+        cancel_reason = request.POST.get('cancel_reason', '')
 
-@login_required
-def reservation_detail(request, pk):
+        if reservation_id:
+            try:
+                reservation = Reservation.objects.get(id=reservation_id, user=user)
+
+                if reservation.can_be_cancelled():
+                    reservation.status = 'cancelled'
+                    reservation.save()
+
+                    # Создаем уведомление об отмене
+                    Notification.objects.create(
+                        user=user,
+                        reservation=reservation,
+                        notification_type='reservation_cancellation',
+                        title='Бронирование отменено',
+                        message=f'Ваше бронирование на {reservation.reservation_datetime.strftime("%d.%m.%Y %H:%M")} отменено.'
+                    )
+
+                    # Добавляем причину отмены, если указана
+                    if cancel_reason:
+                        reservation.special_requests = f"Причина отмены: {cancel_reason}\n\n{reservation.special_requests or ''}"
+                        reservation.save()
+
+                    messages.success(request, 'Бронирование успешно отменено.')
+                else:
+                    messages.error(request, 'Невозможно отменить это бронирование.')
+
+            except Reservation.DoesNotExist:
+                messages.error(request, 'Бронирование не найдено.')
+
+        return redirect('reservations:my_reservations')
+
+
+class ReservationDetailView(LoginRequiredMixin, DetailView):
     """Детальное представление бронирования."""
-    reservation = get_object_or_404(Reservation, pk=pk, user=request.user)
 
-    if request.method == 'POST' and 'cancel' in request.POST:
-        cancel_form = ReservationCancelForm(request.POST, reservation=reservation)
-        if cancel_form.is_valid():
-            if reservation.cancel():
-                # Создаем уведомление об отмене
-                Notification.objects.create(
-                    user=request.user,
-                    reservation=reservation,
-                    notification_type='reservation_cancellation',
-                    title='Бронирование отменено',
-                    message=f'Ваше бронирование на {reservation.reservation_datetime.strftime("%d.%m.%Y %H:%M")} отменено.'
-                )
-                messages.success(request, 'Бронирование успешно отменено.')
-                return redirect('reservations:my_reservations')
-            else:
-                messages.error(request, 'Невозможно отменить это бронирование.')
-    else:
-        cancel_form = ReservationCancelForm(reservation=reservation)
+    model = Reservation
+    template_name = 'reservations/detail.html'
+    context_object_name = 'reservation'
 
-    context = {
-        'reservation': reservation,
-        'cancel_form': cancel_form,
-        'can_cancel': reservation.can_be_cancelled(),
-    }
+    def get_queryset(self):
+        return Reservation.objects.filter(user=self.request.user)
 
-    return render(request, 'reservations/detail.html', context)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['cancel_form'] = ReservationCancelForm(reservation=self.object)
+        context['can_cancel'] = self.object.can_be_cancelled()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if 'cancel' in request.POST:
+            cancel_form = ReservationCancelForm(request.POST, reservation=self.object)
+            if cancel_form.is_valid():
+                if self.object.cancel():
+                    # Создаем уведомление об отмене
+                    Notification.objects.create(
+                        user=request.user,
+                        reservation=self.object,
+                        notification_type='reservation_cancellation',
+                        title='Бронирование отменено',
+                        message=f'Ваше бронирование на {self.object.reservation_datetime.strftime("%d.%m.%Y %H:%M")} отменено.'
+                    )
+                    messages.success(request, 'Бронирование успешно отменено.')
+                    return redirect('reservations:my_reservations')
+                else:
+                    messages.error(request, 'Невозможно отменить это бронирование.')
+                    return redirect('reservations:detail', pk=self.object.pk)
+        return self.render_to_response(self.get_context_data(cancel_form=cancel_form))
 
 
-@login_required
-def cancel_reservation(request, pk):
-    """Функция для отмены бронирования."""
-    if request.method == 'POST':
+class CancelReservationView(LoginRequiredMixin, View):
+    """Представление для отмены бронирования."""
+
+    def post(self, request, pk):
         reservation = get_object_or_404(Reservation, pk=pk, user=request.user)
 
         if reservation.can_be_cancelled():
@@ -182,11 +320,10 @@ def cancel_reservation(request, pk):
         else:
             messages.error(request, 'Невозможно отменить это бронирование.')
 
-    return redirect('reservations:my_reservations')
+        return redirect('reservations:my_reservations')
 
 
-@method_decorator(login_required, name='dispatch')
-class ReservationCalendarView(TemplateView):
+class ReservationCalendarView(LoginRequiredMixin, TemplateView):
     """Календарь бронирований."""
 
     template_name = 'reservations/calendar.html'
@@ -205,42 +342,39 @@ class ReservationCalendarView(TemplateView):
         cal = calendar.monthcalendar(year, month)
 
         # Получаем бронирования пользователя на этот месяц
-        if self.request.user.is_authenticated:
-            first_day = timezone.make_aware(datetime(year, month, 1))
-            if month == 12:
-                last_day = timezone.make_aware(datetime(year + 1, 1, 1))
-            else:
-                last_day = timezone.make_aware(datetime(year, month + 1, 1))
-
-            reservations = Reservation.objects.filter(
-                user=self.request.user,
-                reservation_datetime__gte=first_day,
-                reservation_datetime__lt=last_day
-            ).order_by('reservation_datetime')
-
-            # Группируем бронирования по дням
-            reservations_by_day = {}
-            for res in reservations:
-                day = res.reservation_datetime.day
-                if day not in reservations_by_day:
-                    reservations_by_day[day] = []
-                reservations_by_day[day].append(res)
+        first_day = timezone.make_aware(datetime(year, month, 1))
+        if month == 12:
+            last_day = timezone.make_aware(datetime(year + 1, 1, 1))
         else:
-            reservations_by_day = {}
+            last_day = timezone.make_aware(datetime(year, month + 1, 1))
+
+        reservations = Reservation.objects.filter(
+            user=self.request.user,
+            reservation_datetime__gte=first_day,
+            reservation_datetime__lt=last_day
+        ).order_by('reservation_datetime')
+
+        # Группируем бронирования по дням
+        reservations_by_day = {}
+        for res in reservations:
+            day = res.reservation_datetime.day
+            if day not in reservations_by_day:
+                reservations_by_day[day] = []
+            reservations_by_day[day].append(res)
 
         # Статистика по статусам
-        if self.request.user.is_authenticated:
-            status_counts = {}
-            for status_code, status_name in Reservation.STATUS_CHOICES:
-                count = Reservation.objects.filter(
-                    user=self.request.user,
-                    status=status_code
-                ).count()
-                status_counts[status_code] = {
-                    'name': status_name,
-                    'count': count
-                }
-            context['status_counts'] = status_counts
+        status_counts = {}
+        for status_code, status_name in Reservation.STATUS_CHOICES:
+            count = Reservation.objects.filter(
+                user=self.request.user,
+                status=status_code
+            ).count()
+            status_counts[status_code] = {
+                'name': status_name,
+                'count': count
+            }
+
+        context['status_counts'] = status_counts
 
         context.update({
             'calendar': cal,
@@ -258,156 +392,31 @@ class ReservationCalendarView(TemplateView):
         return context
 
 
-@login_required
-def check_table_availability(request):
-    """API endpoint для проверки доступности столика."""
-    if request.method == 'GET' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        table_id = request.GET.get('table_id')
-        date_str = request.GET.get('date')
-        time_str = request.GET.get('time')
+class NotificationsView(LoginRequiredMixin, TemplateView):
+    """Страница с уведомлениями."""
 
-        try:
-            table = Table.objects.get(id=table_id, is_active=True)
-            date = datetime.strptime(date_str, '%Y-%m-%d').date()
-            time = datetime.strptime(time_str, '%H:%M').time()
+    template_name = 'reservations/notifications.html'
 
-            reservation_datetime = timezone.make_aware(datetime.combine(date, time))
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
 
-            # Проверяем доступность
-            start_time = reservation_datetime - timedelta(hours=2)
-            end_time = reservation_datetime + timedelta(hours=2)
+        # Получаем все уведомления
+        notifications = user.notifications.all().order_by('-created_at')
 
-            conflicting_reservations = Reservation.objects.filter(
-                table=table,
-                reservation_datetime__range=(start_time, end_time),
-                status__in=['pending', 'confirmed']
-            ).exists()
+        # Помечаем как прочитанные при просмотре
+        user.notifications.filter(is_read=False).update(is_read=True)
 
-            return JsonResponse({
-                'available': not conflicting_reservations,
-                'table': {
-                    'id': table.id,
-                    'number': table.number,
-                    'capacity': table.capacity,
-                    'zone': table.get_zone_display(),
-                    'min_guests': table.min_guests,
-                    'max_guests': table.max_guests,
-                    'price_per_hour': str(table.price_per_hour) if table.price_per_hour else None
-                }
-            })
+        # Пагинация
+        from django.core.paginator import Paginator
+        paginator = Paginator(notifications, 20)
+        page_number = self.request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
 
-        except (ValueError, Table.DoesNotExist):
-            return JsonResponse({'error': 'Некорректные данные'}, status=400)
-
-    return JsonResponse({'error': 'Метод не разрешен'}, status=405)
-
-
-@login_required
-def mark_notification_as_read(request, notification_id):
-    """Отметить уведомление как прочитанное."""
-    if request.method == 'POST' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        notification = get_object_or_404(Notification, id=notification_id, user=request.user)
-        notification.is_read = True
-        notification.save()
-        return JsonResponse({'success': True})
-    return JsonResponse({'success': False}, status=400)
-
-
-@login_required
-def get_notifications(request):
-    """Получить список уведомлений."""
-    if request.method == 'GET' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        notifications = request.user.notifications.all().order_by('-created_at')[:20]
-
-        notifications_data = []
-        for notification in notifications:
-            notifications_data.append({
-                'id': notification.id,
-                'title': notification.title,
-                'message': notification.message,
-                'type': notification.notification_type,
-                'is_read': notification.is_read,
-                'created_at': notification.created_at.strftime('%d.%m.%Y %H:%M'),
-                'reservation_id': notification.reservation.id if notification.reservation else None,
-            })
-
-        return JsonResponse({
-            'notifications': notifications_data,
-            'unread_count': request.user.notifications.filter(is_read=False).count()
+        context.update({
+            'page_obj': page_obj,
+            'notifications': page_obj.object_list,
+            'unread_count': 0,  # Все теперь прочитаны
         })
 
-    return JsonResponse({'error': 'Метод не разрешен'}, status=405)
-
-
-@login_required
-def mark_all_notifications_as_read(request):
-    """Отметить все уведомления как прочитанные."""
-    if request.method == 'POST' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        request.user.notifications.filter(is_read=False).update(is_read=True)
-        return JsonResponse({'success': True})
-    return JsonResponse({'success': False}, status=400)
-
-
-@login_required
-def quick_reservation(request):
-    """Быстрое бронирование через AJAX."""
-    if request.method == 'POST' and request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        table_id = request.POST.get('table_id')
-        date_str = request.POST.get('date')
-        time_str = request.POST.get('time')
-        guests = request.POST.get('guests', 2)
-
-        try:
-            table = Table.objects.get(id=table_id, is_active=True)
-            date = datetime.strptime(date_str, '%Y-%m-%d').date()
-            time = datetime.strptime(time_str, '%H:%M').time()
-
-            reservation_datetime = timezone.make_aware(datetime.combine(date, time))
-
-            # Проверяем доступность
-            start_time = reservation_datetime - timedelta(hours=2)
-            end_time = reservation_datetime + timedelta(hours=2)
-
-            conflicting_reservations = Reservation.objects.filter(
-                table=table,
-                reservation_datetime__range=(start_time, end_time),
-                status__in=['pending', 'confirmed']
-            ).exists()
-
-            if conflicting_reservations:
-                return JsonResponse({
-                    'success': False,
-                    'error': 'Этот стол уже забронирован на выбранное время'
-                })
-
-            # Создаем бронирование
-            reservation = Reservation.objects.create(
-                user=request.user,
-                table=table,
-                reservation_datetime=reservation_datetime,
-                guests=int(guests),
-                status='pending'
-            )
-
-            # Создаем уведомление
-            Notification.objects.create(
-                user=request.user,
-                reservation=reservation,
-                notification_type='reservation_confirmation',
-                title='Быстрое бронирование создано',
-                message=f'Ваше быстрое бронирование на {reservation_datetime.strftime("%d.%m.%Y %H:%M")} создано.'
-            )
-
-            return JsonResponse({
-                'success': True,
-                'reservation_id': reservation.id,
-                'message': 'Бронирование успешно создано'
-            })
-
-        except (ValueError, Table.DoesNotExist) as e:
-            return JsonResponse({
-                'success': False,
-                'error': str(e)
-            }, status=400)
-
-    return JsonResponse({'error': 'Метод не разрешен'}, status=405)
+        return context
