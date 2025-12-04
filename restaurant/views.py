@@ -1,5 +1,7 @@
 from django.views.generic import TemplateView, ListView
-from django.db.models import Q
+from datetime import datetime, timedelta
+from django.utils import timezone
+from reservations.models import Reservation
 from .models import RestaurantInfo, Table, MenuCategory, MenuItem
 from .forms import TableSearchForm
 
@@ -9,9 +11,32 @@ class HomeView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['restaurant_info'] = RestaurantInfo.objects.first()
-        context['categories'] = MenuCategory.objects.filter(is_active=True).order_by('order')[:3]
-        context['tables'] = Table.objects.filter(is_active=True).order_by('zone')[:4]
+
+        # Информация о ресторане с fallback
+        restaurant_info = RestaurantInfo.objects.first()
+        if not restaurant_info:
+            restaurant_info = RestaurantInfo(
+                name='Ресторан',
+                description='Описание ресторана',
+                address='Адрес не указан',
+                phone='+7 (000) 000-00-00',
+                email='info@restaurant.com',
+                opening_hours='12:00 - 23:00'
+            )
+
+        # Категории меню
+        categories = MenuCategory.objects.filter(is_active=True).order_by('order')[:3]
+        if not categories.exists():
+            categories = []
+
+        # Столики
+        tables = Table.objects.filter(is_active=True).order_by('zone')[:4]
+        if not tables.exists():
+            tables = []
+
+        context['restaurant_info'] = restaurant_info
+        context['categories'] = categories
+        context['tables'] = tables
         return context
 
 
@@ -42,45 +67,56 @@ class TableAvailabilityView(TemplateView):
         available_tables = []
         selected_date = None
         selected_time = None
+        error_message = None
 
         if date_str and time_str:
             try:
-                from datetime import datetime
-                from django.utils import timezone
-                from datetime import timedelta
-                from reservations.models import Reservation
-
                 selected_date = datetime.strptime(date_str, '%Y-%m-%d').date()
                 selected_time = datetime.strptime(time_str, '%H:%M').time()
                 guests = int(guests)
 
-                reservation_datetime = timezone.make_aware(
-                    datetime.combine(selected_date, selected_time)
-                )
+                # Проверка даты
+                if selected_date < timezone.now().date():
+                    error_message = 'Дата не может быть в прошлом'
+                elif selected_date > timezone.now().date() + timedelta(days=365):
+                    error_message = 'Бронирование возможно не более чем на год вперед'
+                # Проверка времени
+                elif selected_time < datetime.strptime('12:00', '%H:%M').time() or \
+                        selected_time > datetime.strptime('22:00', '%H:%M').time():
+                    error_message = 'Ресторан работает с 12:00 до 23:00'
+                else:
+                    reservation_datetime = timezone.make_aware(
+                        datetime.combine(selected_date, selected_time)
+                    )
 
-                start_time = reservation_datetime - timedelta(hours=2)
-                end_time = reservation_datetime + timedelta(hours=2)
+                    start_time = reservation_datetime - timedelta(hours=2)
+                    end_time = reservation_datetime + timedelta(hours=2)
 
-                booked_tables = Reservation.objects.filter(
-                    reservation_datetime__range=(start_time, end_time),
-                    status__in=['pending', 'confirmed']
-                ).values_list('table_id', flat=True)
+                    booked_tables = Reservation.objects.filter(
+                        reservation_datetime__range=(start_time, end_time),
+                        status__in=['pending', 'confirmed']
+                    ).values_list('table_id', flat=True)
 
-                available_tables = Table.objects.filter(
-                    is_active=True,
-                    min_guests__lte=guests,
-                    max_guests__gte=guests
-                ).exclude(
-                    id__in=booked_tables
-                ).order_by('zone', 'capacity')
+                    available_tables = Table.objects.filter(
+                        is_active=True,
+                        min_guests__lte=guests,
+                        max_guests__gte=guests
+                    ).exclude(
+                        id__in=booked_tables
+                    ).order_by('zone', 'capacity')
 
-            except (ValueError, TypeError):
-                pass
+            except ValueError as e:
+                error_message = f'Неверный формат данных: {str(e)}'
+            except TypeError as e:
+                error_message = f'Ошибка типа данных: {str(e)}'
+            except Exception as e:
+                error_message = f'Произошла ошибка: {str(e)}'
 
         context['available_tables'] = available_tables
         context['selected_date'] = selected_date
         context['selected_time'] = selected_time
         context['guests'] = guests
+        context['error_message'] = error_message
         context['search_form'] = TableSearchForm(
             initial={
                 'date': date_str,
@@ -97,19 +133,29 @@ class MenuView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         categories = MenuCategory.objects.filter(
             is_active=True
         ).prefetch_related(
             'items'
         ).order_by('order')
 
-        context['categories'] = categories
+        # Проверяем, есть ли блюда в категориях
+        categories_with_items = []
+        for category in categories:
+            items = category.items.filter(is_available=True)
+            if items.exists():
+                category.available_items = items
+                categories_with_items.append(category)
 
-        # Получаем все блюда с изображениями для слайдера или другого отображения
+        # Получаем все блюда с изображениями
         featured_items = MenuItem.objects.filter(
             is_available=True,
             image__isnull=False
-        ).order_by('?')[:6]  # 6 случайных блюд с изображениями
+        ).order_by('?')[:6]
 
+        context['categories'] = categories_with_items
         context['featured_items'] = featured_items
+        context['has_menu'] = bool(categories_with_items)
+
         return context

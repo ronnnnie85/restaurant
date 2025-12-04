@@ -24,18 +24,16 @@ class Command(BaseCommand):
         # Создаем столики
         if not Table.objects.exists():
             tables_data = [
-                {'number': 'A1', 'capacity': 2, 'zone': 'main'},
-                {'number': 'A2', 'capacity': 2, 'zone': 'main'},
-                {'number': 'A3', 'capacity': 4, 'zone': 'main'},
-                {'number': 'B1', 'capacity': 6, 'zone': 'terrace'},
-                {'number': 'B2', 'capacity': 6, 'zone': 'terrace'},
-                {'number': 'V1', 'capacity': 8, 'zone': 'vip'},
+                {'number': 'A1', 'capacity': 2, 'zone': 'main', 'min_guests': 1, 'max_guests': 2},
+                {'number': 'A2', 'capacity': 2, 'zone': 'main', 'min_guests': 1, 'max_guests': 2},
+                {'number': 'A3', 'capacity': 4, 'zone': 'main', 'min_guests': 2, 'max_guests': 4},
+                {'number': 'B1', 'capacity': 6, 'zone': 'terrace', 'min_guests': 4, 'max_guests': 6},
+                {'number': 'B2', 'capacity': 6, 'zone': 'terrace', 'min_guests': 4, 'max_guests': 6},
+                {'number': 'V1', 'capacity': 8, 'zone': 'vip', 'min_guests': 6, 'max_guests': 8},
             ]
 
             for table_data in tables_data:
                 Table.objects.create(**table_data)
-
-            self.stdout.write(self.style.SUCCESS('Столики созданы'))
 
         # Создаем меню
         if not MenuCategory.objects.exists():

@@ -49,12 +49,19 @@ class RestaurantInfo(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        """Ограничиваем создание только одной записи."""
-        if not self.pk and RestaurantInfo.objects.exists():
+        """
+        Ограничиваем создание только одной записи.
+        Если запись уже существует, обновляем ее.
+        """
+        if self.pk is None and RestaurantInfo.objects.exists():
+            # Получаем существующую запись и обновляем ее
             existing = RestaurantInfo.objects.first()
-            for field in self._meta.fields:
-                if field.name not in ['id', 'created_at', 'updated_at']:
-                    setattr(existing, field.name, getattr(self, field.name))
+            existing.name = self.name
+            existing.description = self.description
+            existing.address = self.address
+            existing.phone = self.phone
+            existing.email = self.email
+            existing.opening_hours = self.opening_hours
             existing.save()
             return existing
         return super().save(*args, **kwargs)
@@ -184,7 +191,8 @@ class MenuItem(models.Model):
         help_text='Фотография блюда для отображения в меню',
         upload_to='menu_items/',
         blank=True,
-        null=True)
+        null=True
+    )
     weight = models.CharField(
         verbose_name='Вес/Объем',
         help_text='Укажите вес или объем порции',
