@@ -24,7 +24,7 @@ from django.urls import path, include
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("users/", include("users.urls", namespace="users")),
-    path("restaurant/", include("restaurant.urls", namespace="restaurant")),
+    path("", include("restaurant.urls", namespace="restaurant")),
     path("reservations/", include("reservations.urls", namespace="reservations")),
 ]
 
