@@ -22,7 +22,6 @@
                     </div>
 
                     <div class="card-body">
-                        <!-- Основная информация -->
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 <h5 class="mb-3">Детали бронирования</h5>
@@ -72,7 +71,6 @@
                             </div>
                         </div>
 
-                        <!-- Особые пожелания -->
                         {% if reservation.special_requests %}
                         <div class="mb-4">
                             <h5><i class="bi bi-chat-text me-2"></i>Особые пожежания</h5>
@@ -84,7 +82,6 @@
                         </div>
                         {% endif %}
 
-                        <!-- Дополнительная информация -->
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="card">
@@ -182,7 +179,6 @@
 
                 </div>
 
-                <!-- QR код для быстрого доступа -->
                 {% if reservation.status == 'confirmed' %}
                 <div class="card mt-4">
                     <div class="card-body text-center">
@@ -203,7 +199,6 @@
     </div>
 </section>
 
-<!-- Модальное окно отмены -->
 {% if can_cancel %}
 <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -246,7 +241,6 @@
 
 {% block extra_js %}
 {% if reservation.status == 'confirmed' %}
-<!-- Библиотека для генерации QR-кода -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {

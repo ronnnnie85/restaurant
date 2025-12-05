@@ -12,7 +12,6 @@
             </div>
         </div>
 
-        <!-- Форма поиска -->
         <div class="card mb-5 shadow">
             <div class="card-body">
                 <form method="get" action=".">
@@ -48,7 +47,6 @@
             </div>
         </div>
 
-        <!-- Результаты -->
         {% if error_message %}
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <i class="bi bi-exclamation-triangle me-2"></i>{{ error_message }}
@@ -195,13 +193,11 @@
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Устанавливаем минимальную дату как сегодня
         const today = new Date().toISOString().split('T')[0];
         const dateField = document.querySelector('input[type="date"]');
         if (dateField) {
             dateField.min = today;
             
-            // Устанавливаем завтрашнюю дату по умолчанию если поле пустое
             if (!dateField.value) {
                 const tomorrow = new Date();
                 tomorrow.setDate(tomorrow.getDate() + 1);
@@ -209,7 +205,6 @@
             }
         }
         
-        // Устанавливаем ограничения для времени
         const timeField = document.querySelector('input[type="time"]');
         if (timeField) {
             timeField.min = '12:00';

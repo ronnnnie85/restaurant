@@ -14,7 +14,6 @@
             </div>
         </div>
 
-        <!-- Статистика -->
         <div class="row mb-4">
             <div class="col-xl-3 col-md-6 mb-4">
                 <div class="card border-left-primary shadow h-100 py-2">
@@ -101,9 +100,7 @@
             </div>
         </div>
 
-        <!-- Основной контент -->
         <div class="row">
-            <!-- Предстоящие бронирования -->
             <div class="col-lg-8">
                 <div class="card shadow mb-4">
                     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
@@ -174,7 +171,6 @@
                     </div>
                 </div>
 
-                <!-- Недавние бронирования -->
                 <div class="card shadow mb-4">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-primary">
@@ -221,9 +217,7 @@
                 </div>
             </div>
 
-            <!-- Правая колонка -->
             <div class="col-lg-4">
-                <!-- Быстрые действия -->
                 <div class="card shadow mb-4">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-primary">
@@ -251,7 +245,6 @@
                     </div>
                 </div>
 
-                <!-- Статус профиля -->
                 <div class="card shadow mb-4">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-primary">
@@ -288,7 +281,6 @@
                     </div>
                 </div>
 
-                <!-- Советы и предложения -->
                 <div class="card shadow">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-primary">
@@ -352,14 +344,12 @@
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Устанавливаем ширину прогресс-бара профиля
         const profileProgressBar = document.getElementById('profileProgressBar');
         if (profileProgressBar) {
             const completion = parseInt("{{ profile_completion }}") || 0;
             profileProgressBar.style.width = completion + '%';
             profileProgressBar.setAttribute('aria-valuenow', completion);
 
-            // Меняем цвет в зависимости от заполненности
             if (completion < 30) {
                 profileProgressBar.className = 'progress-bar bg-danger';
             } else if (completion < 70) {
@@ -369,7 +359,6 @@
             }
         }
 
-        // Анимация статистических карточек
         const statCards = document.querySelectorAll('.card.border-left-primary, .card.border-left-success, .card.border-left-warning, .card.border-left-info');
         statCards.forEach((card, index) => {
             card.style.opacity = '0';

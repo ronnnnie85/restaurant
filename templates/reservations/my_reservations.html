@@ -17,7 +17,6 @@
             </div>
         </div>
 
-        <!-- Фильтры и статистика -->
         <div class="row mb-4">
             <div class="col-md-8">
                 <div class="card mb-3">
@@ -81,7 +80,6 @@
             </div>
         </div>
 
-        <!-- Список бронирований -->
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">
@@ -128,7 +126,6 @@
                                             </span>
                             </td>
                             <td>
-                                <!-- Цвет берём из STATUS_COLORS через фильтр get_item -->
                                 <span class="badge bg-{{ reservation.get_status_color }}">
                                                 {{ reservation.get_status_display }}
                                             </span>

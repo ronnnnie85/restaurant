@@ -13,7 +13,6 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
-                    <!-- Главная -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
                            href="{% url 'restaurant:home' %}">
@@ -21,7 +20,6 @@
                         </a>
                     </li>
 
-                    <!-- Меню -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'menu' %}active{% endif %}"
                            href="{% url 'restaurant:menu' %}">
@@ -29,7 +27,6 @@
                         </a>
                     </li>
 
-                    <!-- Столики -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'tables' %}active{% endif %}"
                            href="{% url 'restaurant:tables' %}">
@@ -37,7 +34,6 @@
                         </a>
                     </li>
 
-                    <!-- Контакты -->
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.namespace == 'users' and request.resolver_match.url_name == 'contact' %}active{% endif %}"
                            href="{% url 'users:contact' %}">
@@ -46,7 +42,6 @@
                     </li>
 
                     {% if user.is_authenticated %}
-                        <!-- Ссылка "Все бронирования" для персонала -->
                         {% if user.is_staff_member %}
                         <li class="nav-item">
                             <a class="nav-link {% if request.resolver_match.namespace == 'reservations' and request.resolver_match.url_name == 'my_reservations' %}active{% endif %}"
@@ -56,7 +51,6 @@
                         </li>
                         {% endif %}
 
-                        <!-- Выпадающее меню для клиентов (для персонала его нет) -->
                         {% if not user.is_staff_member %}
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle"
@@ -94,7 +88,6 @@
 
                 <div class="d-flex align-items-center">
                     {% if user.is_authenticated %}
-                        <!-- Профиль -->
                         <div class="dropdown me-3">
                             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
                                id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">

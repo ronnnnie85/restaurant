@@ -85,27 +85,22 @@
 </footer>
 
 <script>
-    // Обработка формы подписки
     document.getElementById('newsletterForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const email = this.querySelector('input[type="email"]').value;
         const messageDiv = document.getElementById('newsletterMessage');
 
-        // Имитация отправки
         messageDiv.textContent = 'Спасибо за подписку! Проверьте ваш email.';
         messageDiv.classList.remove('d-none', 'alert-danger');
         messageDiv.classList.add('alert-success');
 
-        // Очистка формы
         this.reset();
 
-        // Скрыть сообщение через 5 секунд
         setTimeout(() => {
             messageDiv.classList.add('d-none');
         }, 5000);
     });
 
-    // Анимация при прокрутке
     window.addEventListener('scroll', function() {
         const navbar = document.querySelector('.navbar');
         if (window.scrollY > 50) {

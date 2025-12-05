@@ -14,7 +14,6 @@
                         </h3>
                     </div>
                     <div class="card-body">
-                        <!-- Информация о выбранном столике -->
                         {% if selected_table %}
                         <div class="alert alert-info mb-4">
                             <h5 class="alert-heading">
@@ -33,7 +32,6 @@
                         </div>
                         {% endif %}
 
-                        <!-- Форма бронирования -->
                         <form method="post" novalidate>
                             {% csrf_token %}
 
@@ -45,7 +43,6 @@
                             </div>
                             {% endif %}
 
-                            <!-- Поля даты и времени -->
                             <div class="row mb-4">
                                 <div class="col-md-6">
                                     <div class="mb-3">
@@ -75,7 +72,6 @@
                                 </div>
                             </div>
 
-                            <!-- Поле выбора столика -->
                             <div class="mb-4">
                                 <label class="form-label">
                                     <i class="bi bi-table me-1"></i>Выберите столик
@@ -90,7 +86,6 @@
                                 </div>
                             </div>
 
-                            <!-- Количество гостей -->
                             <div class="mb-4">
                                 <label class="form-label">
                                     <i class="bi bi-people me-1"></i>Количество гостей
@@ -101,7 +96,6 @@
                                 {% endif %}
                             </div>
 
-                            <!-- Особые пожелания -->
                             <div class="mb-4">
                                 <label class="form-label">
                                     <i class="bi bi-chat-text me-1"></i>Особые пожелания
@@ -127,7 +121,6 @@
                     </div>
                 </div>
 
-                <!-- Информация о бронировании -->
                 <div class="card mt-4">
                     <div class="card-body">
                         <h5 class="card-title">
@@ -162,15 +155,12 @@
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Устанавливаем минимальную дату как сегодня
         const today = new Date().toISOString().split('T')[0];
 
-        // Находим поле даты по имени класса
         const dateField = document.querySelector('input[name="reservation_date"]');
         if (dateField) {
             dateField.min = today;
 
-            // Если поле пустое, устанавливаем завтрашнюю дату
             if (!dateField.value) {
                 const tomorrow = new Date();
                 tomorrow.setDate(tomorrow.getDate() + 1);
@@ -178,7 +168,6 @@
             }
         }
 
-        // Устанавливаем ограничения для времени
         const timeField = document.querySelector('input[name="reservation_time"]');
         if (timeField) {
             timeField.min = '12:00';
@@ -188,7 +177,6 @@
             }
         }
 
-        // Динамическая проверка вместимости столика
         const guestsField = document.querySelector('input[name="guests"]');
         const tableField = document.querySelector('select[name="table"]');
 
@@ -197,7 +185,6 @@
                 const selectedOption = tableField.options[tableField.selectedIndex];
                 const guests = parseInt(guestsField.value);
 
-                // Проверяем значение гостей
                 if (guests < 1) {
                     guestsField.setCustomValidity('Минимальное количество гостей: 1');
                     return;
@@ -208,7 +195,6 @@
                     return;
                 }
 
-                // Если все нормально, очищаем сообщение об ошибке
                 guestsField.setCustomValidity('');
             }
         }

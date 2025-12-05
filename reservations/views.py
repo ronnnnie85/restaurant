@@ -274,7 +274,7 @@ class MyReservationsView(LoginRequiredMixin, TemplateView):
                         notification_type="reservation_cancellation",
                         title="Бронирование отменено",
                         message=(
-                            f'Ваше бронирование на '
+                            f"Ваше бронирование на "
                             f'{reservation.reservation_datetime.strftime("%d.%m.%Y %H:%M")} отменено.'
                         ),
                     )
@@ -331,7 +331,7 @@ class ReservationDetailView(LoginRequiredMixin, DetailView):
                         notification_type="reservation_cancellation",
                         title="Бронирование отменено",
                         message=(
-                            f'Ваше бронирование на '
+                            f"Ваше бронирование на "
                             f'{self.object.reservation_datetime.strftime("%d.%m.%Y %H:%M")} отменено.'
                         ),
                     )
@@ -353,20 +353,23 @@ class ReservationDetailView(LoginRequiredMixin, DetailView):
                     notification_type="reservation_confirmation",
                     title="Бронирование подтверждено",
                     message=(
-                        f'Ваше бронирование на '
+                        f"Ваше бронирование на "
                         f'{self.object.reservation_datetime.strftime("%d.%m.%Y %H:%M")} подтверждено персоналом ресторана.'
                     ),
                 )
                 messages.success(request, "Бронирование подтверждено.")
             else:
                 messages.error(
-                    request, "Подтвердить можно только бронирование в статусе 'Ожидание'."
+                    request,
+                    "Подтвердить можно только бронирование в статусе 'Ожидание'.",
                 )
 
             return redirect("reservations:detail", pk=self.object.pk)
 
         # Если что-то пошло не так — просто перерисуем страницу
-        cancel_form = ReservationCancelForm(request.POST or None, reservation=self.object)
+        cancel_form = ReservationCancelForm(
+            request.POST or None, reservation=self.object
+        )
         return self.render_to_response(self.get_context_data(cancel_form=cancel_form))
 
 
@@ -392,7 +395,7 @@ class CancelReservationView(LoginRequiredMixin, View):
                 notification_type="reservation_cancellation",
                 title="Бронирование отменено",
                 message=(
-                    f'Ваше бронирование на '
+                    f"Ваше бронирование на "
                     f'{reservation.reservation_datetime.strftime("%d.%m.%Y %H:%M")} отменено.'
                 ),
             )

@@ -12,7 +12,6 @@
             </div>
         </div>
 
-        <!-- Форма поиска -->
         <div class="card mb-5 shadow">
             <div class="card-body">
                 <h5 class="card-title mb-4">
@@ -45,7 +44,6 @@
             </div>
         </div>
 
-        <!-- Все столики -->
         <div class="row mb-5">
             <div class="col-12">
                 <h2 class="section-title mb-4">Все столики</h2>
@@ -99,7 +97,6 @@
             </div>
         </div>
 
-        <!-- Зоны ресторана -->
         <div class="row">
             <div class="col-12">
                 <h2 class="section-title mb-4">Зоны ресторана</h2>
@@ -158,12 +155,10 @@
 
 {% block extra_js %}
 <script>
-    // Устанавливаем минимальную дату как сегодня
     document.addEventListener('DOMContentLoaded', function() {
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('date').min = today;
         
-        // Устанавливаем завтрашнюю дату по умолчанию
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
         const tomorrowStr = tomorrow.toISOString().split('T')[0];

@@ -15,7 +15,6 @@
         </div>
 
         <div class="row">
-            <!-- Форма обратной связи -->
             <div class="col-lg-8 mb-4">
                 <div class="card shadow">
                     <div class="card-header bg-primary text-white">
@@ -92,7 +91,6 @@
                                 </div>
                             </div>
 
-                            <!-- Соглашение -->
                             <div class="mb-3">
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="agreement" name="agreement" required>
@@ -112,9 +110,7 @@
                 </div>
             </div>
 
-            <!-- Контактная информация -->
             <div class="col-lg-4">
-                <!-- Информация о ресторане -->
                 <div class="card shadow mb-4">
                     <div class="card-header bg-success text-white">
                         <h5 class="mb-0">
@@ -145,7 +141,6 @@
                     </div>
                 </div>
 
-                <!-- FAQ -->
                 <div class="card shadow mb-4">
                     <div class="card-header bg-warning text-dark">
                         <h5 class="mb-0">
@@ -204,7 +199,6 @@
                     </div>
                 </div>
 
-                <!-- Социальные сети -->
                 <div class="card shadow">
                     <div class="card-header bg-info text-white">
                         <h5 class="mb-0">
@@ -241,7 +235,6 @@
     </div>
 </section>
 
-<!-- Карта -->
 <div class="bg-light py-5">
     <div class="container">
         <div class="row">
@@ -274,13 +267,11 @@
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Автофокус на поле имени
         const nameField = document.querySelector('input[name="name"]');
         if (nameField) {
             nameField.focus();
         }
 
-        // Валидация email
         const emailField = document.querySelector('input[name="email"]');
         if (emailField) {
             emailField.addEventListener('blur', function() {
@@ -295,7 +286,6 @@
             });
         }
 
-        // Форматирование телефона (опционально)
         const phoneField = document.querySelector('input[name="phone"]');
         if (phoneField) {
             phoneField.addEventListener('input', function() {
@@ -315,7 +305,6 @@
             });
         }
 
-        // Проверка заполненности формы перед отправкой
         const contactForm = document.querySelector('form');
         if (contactForm) {
             contactForm.addEventListener('submit', function(e) {

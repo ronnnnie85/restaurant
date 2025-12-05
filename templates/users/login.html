@@ -26,7 +26,6 @@
                             </div>
                             {% endif %}
                             
-                            <!-- Поле username -->
                             <div class="mb-3">
                                 <label class="form-label">
                                     <i class="bi bi-person-fill me-1"></i>Имя пользователя или Email
@@ -42,7 +41,6 @@
                                 {% endif %}
                             </div>
 
-                            <!-- Поле пароля -->
                             <div class="mb-3">
                                 <label class="form-label">
                                     <i class="bi bi-lock-fill me-1"></i>Пароль
@@ -62,7 +60,6 @@
                                 {% endif %}
                             </div>
 
-                            <!-- Запомнить меня -->
                             <div class="mb-3 form-check">
                                 <input type="checkbox" class="form-check-input" id="remember" name="remember">
                                 <label class="form-check-label" for="remember">
@@ -70,19 +67,16 @@
                                 </label>
                             </div>
 
-                            <!-- Кнопка входа -->
                             <div class="d-grid gap-2">
                                 <button type="submit" class="btn btn-primary btn-lg">
                                     <i class="bi bi-box-arrow-in-right me-2"></i>Войти
                                 </button>
                             </div>
 
-                            <!-- Разделитель -->
                             <div class="text-center my-4">
                                 <span class="bg-light px-3 text-muted">или</span>
                             </div>
 
-                            <!-- Ссылки -->
                             <div class="text-center">
                                 <a href="{% url 'users:password_reset' %}" class="d-block mb-2">
                                     <i class="bi bi-key me-1"></i>Забыли пароль?
@@ -103,7 +97,6 @@
                     </div>
                 </div>
 
-                <!-- Демо доступ -->
                 <div class="card mt-4">
                     <div class="card-body">
                         <h6 class="card-title">
@@ -118,7 +111,6 @@
                 </div>
             </div>
 
-            <!-- Информация -->
             <div class="col-md-6 col-lg-5">
                 <div class="card">
                     <div class="card-body">
@@ -191,9 +183,7 @@
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Показать/скрыть пароль
         const togglePassword = document.getElementById('togglePassword');
-        // Ищем поле пароля по name атрибуту
         const passwordField = document.querySelector('input[name="password"]');
 
         if (togglePassword && passwordField) {
@@ -204,13 +194,11 @@
             });
         }
 
-        // Автофокус на поле username
         const usernameField = document.querySelector('input[name="username"]');
         if (usernameField) {
             usernameField.focus();
         }
 
-        // Автозаполнение демо данных (опционально, для удобства тестирования)
         const demoLoginBtn = document.getElementById('demoLogin');
         if (demoLoginBtn) {
             demoLoginBtn.addEventListener('click', function() {

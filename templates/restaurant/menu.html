@@ -12,7 +12,6 @@
             </div>
         </div>
 
-        <!-- Категории меню -->
         {% if has_menu %}
         <div class="row">
             {% for category in categories %}
@@ -85,7 +84,6 @@
         </div>
         {% endif %}
 
-        <!-- Рекомендованные блюда -->
         {% if featured_items %}
         <div class="row mt-5">
             <div class="col-12">
@@ -117,7 +115,6 @@
     </div>
 </section>
 
-<!-- Модальное окно бронирования -->
 {% if user.is_authenticated %}
 <div class="modal fade" id="reservationModal" tabindex="-1" aria-labelledby="reservationModalLabel" aria-hidden="true">
     <div class="modal-dialog">

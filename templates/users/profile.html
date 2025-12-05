@@ -15,7 +15,6 @@
         </div>
 
         <div class="row">
-            <!-- Левая колонка - информация профиля -->
             <div class="col-lg-4 mb-4">
                 <div class="card" style="position: sticky; top: 100px; z-index: 1020;">
                     <div class="card-body text-center">
@@ -40,7 +39,6 @@
                             </div>
                         </div>
 
-                        <!-- Основная информация -->
                         <h4 class="mb-1">{{ user.get_full_name_or_username }}</h4>
                         <p class="text-muted mb-3">@{{ user.username }}</p>
 
@@ -65,7 +63,6 @@
                             </div>
                         </div>
 
-                        <!-- Быстрые действия -->
                         <div class="mt-4">
                             <div class="d-grid gap-2">
                                 <a href="{% url 'users:dashboard' %}" class="btn btn-outline-primary">
@@ -83,7 +80,6 @@
                 </div>
             </div>
 
-            <!-- Правая колонка - редактирование профиля -->
             <div class="col-lg-8">
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
@@ -160,7 +156,6 @@
                         </div>
                     </div>
 
-                    <!-- Дополнительная информация -->
                     <div class="card mb-4">
                         <div class="card-header bg-success text-white">
                             <h5 class="mb-0">
@@ -186,7 +181,6 @@
                         </div>
                     </div>
 
-                    <!-- Настройки уведомлений -->
                     <div class="card mb-4">
                         <div class="card-header bg-warning text-dark">
                             <h5 class="mb-0">
@@ -222,7 +216,6 @@
                         </div>
                     </div>
 
-                    <!-- Кнопки действий -->
                     <div class="d-flex justify-content-between">
                         <a href="{% url 'users:profile_view' %}" class="btn btn-outline-secondary">
                             <i class="bi bi-x-circle me-1"></i> Отмена
@@ -254,7 +247,6 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Показ выбранного файла аватара
         const avatarInput = document.getElementById('id_avatar');
         const avatarFilename = document.getElementById('avatar_filename');
 
@@ -263,7 +255,6 @@
                 if (this.files && this.files[0]) {
                     avatarFilename.value = this.files[0].name;
 
-                    // Предпросмотр изображения
                     const reader = new FileReader();
                     reader.onload = function(e) {
                         const img = document.querySelector('.rounded-circle[src*="media"]') ||
@@ -277,7 +268,6 @@
             });
         }
 
-        // Валидация email
         const emailInput = document.getElementById('id_email');
         if (emailInput) {
             emailInput.addEventListener('blur', function() {
@@ -292,7 +282,6 @@
             });
         }
 
-        // Форматирование телефона
         const phoneInput = document.getElementById('id_phone');
         if (phoneInput) {
             phoneInput.addEventListener('input', function() {
