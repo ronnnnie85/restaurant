@@ -131,10 +131,8 @@ class ReservationForm(forms.ModelForm):
         if self.user:
             reservation.user = self.user
 
-        # ВАЖНО: сохраняем столик из формы
         reservation.table = self.cleaned_data["table"]
 
-        # И дату/время из рассчитанного поля
         reservation.reservation_datetime = self.cleaned_data["reservation_datetime"]
 
         if commit:

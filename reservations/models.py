@@ -15,7 +15,6 @@ class Reservation(models.Model):
         ("completed", "Завершено"),
     ]
 
-    # Единый источник истинны для цветов статусов
     STATUS_COLORS = {
         "pending": "warning",  # желтый
         "confirmed": "success",  # зелёный
@@ -115,7 +114,7 @@ class Reservation(models.Model):
         # Меняем статус
         self.status = "cancelled"
 
-        # Сохраняем причину в special_requests (не затирая старый текст)
+        # Сохраняем причину в special_requests
         if reason:
             reason_text = f"Причина отмены: {reason}\n\n"
             self.special_requests = f"{reason_text}{self.special_requests or ''}"

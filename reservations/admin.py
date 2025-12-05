@@ -4,6 +4,8 @@ from .models import Reservation, Notification
 
 @admin.register(Reservation)
 class ReservationAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели Reservation"""
+
     list_display = (
         "id",
         "user",
@@ -37,6 +39,8 @@ class ReservationAdmin(admin.ModelAdmin):
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели Notification"""
+
     list_display = ("user", "title", "notification_type", "is_read", "created_at")
     list_filter = ("notification_type", "is_read", "created_at")
     search_fields = ("user__username", "title", "message")
