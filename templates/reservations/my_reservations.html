@@ -130,10 +130,10 @@
                                                 {{ reservation.get_status_display }}
                                             </span>
                                 {% if reservation.can_be_cancelled %}
-                                <div class="small text-muted mt-1">
-                                    Можно отменить до
-                                    {{ reservation.get_cancellation_deadline|date:"d.m.Y H:i" }}
-                                </div>
+<!--                                <div class="small text-muted mt-1">-->
+<!--                                    Можно отменить до-->
+<!--                                    {{ reservation.get_cancellation_deadline|date:"d.m.Y H:i" }}-->
+<!--                                </div>-->
                                 {% endif %}
                             </td>
                             <td>
@@ -144,11 +144,12 @@
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     {% if reservation.can_be_cancelled %}
-                                    <a href="{% url 'reservations:cancel' reservation.id %}"
-                                       class="btn btn-sm btn-outline-danger"
-                                       title="Отменить">
-                                        <i class="bi bi-x-circle"></i>
-                                    </a>
+                                    <form method="post" action="{% url 'reservations:cancel' reservation.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-danger" title="Отменить">
+            <i class="bi bi-x-circle"></i>
+        </button>
+    </form>
                                     {% endif %}
                                 </div>
                             </td>

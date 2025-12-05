@@ -203,7 +203,7 @@ class Reservation(models.Model):
         elif days == 1:
             return "завтра"
         elif days < 7:
-            return f"через {days} день{'я' if 2 <= days <= 4 else 'ей'}"
+            return f"через {days} д{'ень' if 1 == days else 'ня' if 2 <= days <= 4 else 'ней'}"
         else:
             return self.reservation_datetime.strftime("%d.%m.%Y")
 
