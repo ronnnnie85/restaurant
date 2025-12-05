@@ -46,7 +46,7 @@
      ```
    - Для Windows:
      ```bash
-     .venv\Scripts\ctivate
+     .venv\Scripts\activate
      ```
 
 4. Установите зависимости:
