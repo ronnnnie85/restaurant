@@ -2,11 +2,20 @@ from django.views.generic import TemplateView, ListView
 from datetime import datetime, timedelta
 from django.utils import timezone
 from reservations.models import Reservation
-from .models import RestaurantInfo, Table, MenuCategory, MenuItem
+from .models import RestaurantInfo, Table, MenuCategory, MenuItem, AboutPageContent
 from .forms import TableSearchForm
 
 
-class HomeView(TemplateView):
+class BaseView(TemplateView):
+    """Базовый класс для всех представлений, чтобы передавать restaurant_info во все шаблоны."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['restaurant_info'] = RestaurantInfo.objects.first()
+        return context
+
+
+class HomeView(BaseView):
     """Главная страница ресторана, отображает информацию о ресторане, категориях меню, столах и популярных блюдах"""
 
     template_name = "restaurant/home.html"
@@ -66,10 +75,11 @@ class TablesView(ListView):
         """Добавляет форму поиска столов в контекст"""
         context = super().get_context_data(**kwargs)
         context["search_form"] = TableSearchForm()
+        context['restaurant_info'] = RestaurantInfo.objects.first()
         return context
 
 
-class TableAvailabilityView(TemplateView):
+class TableAvailabilityView(BaseView):
     """Страница для проверки доступности столов по выбранной дате, времени и количеству гостей"""
 
     template_name = "restaurant/availability.html"
@@ -146,7 +156,7 @@ class TableAvailabilityView(TemplateView):
         return context
 
 
-class MenuView(TemplateView):
+class MenuView(BaseView):
     """Страница меню ресторана с категориями и популярными блюдами"""
 
     template_name = "restaurant/menu.html"
@@ -177,5 +187,20 @@ class MenuView(TemplateView):
         context["categories"] = categories_with_items
         context["featured_items"] = featured_items
         context["has_menu"] = bool(categories_with_items)
+
+        return context
+
+
+class AboutPageView(BaseView):
+    """Страница 'О ресторане'."""
+
+    template_name = "restaurant/about.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Получаем информацию о ресторане для страницы 'О ресторане'
+        about_content = AboutPageContent.objects.first()
+        context['about_content'] = about_content
 
         return context

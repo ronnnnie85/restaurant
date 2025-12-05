@@ -9,9 +9,10 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, TemplateView, DetailView, View, FormView
 
+from restaurant.views import BaseView
 from .forms import ReservationForm, ReservationCancelForm
 from .models import Reservation, Notification
-from restaurant.models import Table
+from restaurant.models import Table, RestaurantInfo
 
 
 class CreateReservationView(LoginRequiredMixin, CreateView):
@@ -58,7 +59,7 @@ class CreateReservationView(LoginRequiredMixin, CreateView):
                 context["selected_table"] = table
             except Table.DoesNotExist:
                 messages.error(self.request, "Выбранный столик не найден")
-
+        context['restaurant_info'] = RestaurantInfo.objects.first()
         return context
 
     def form_valid(self, form):
@@ -129,8 +130,13 @@ class CheckAvailabilityView(LoginRequiredMixin, FormView):
 
         return render(self.request, self.template_name, context)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['restaurant_info'] = RestaurantInfo.objects.first()
+        return context
 
-class MyReservationsView(LoginRequiredMixin, TemplateView):
+
+class MyReservationsView(LoginRequiredMixin, BaseView):
     """Представление для просмотра бронирований (для клиентов и персонала)."""
 
     template_name = "reservations/my_reservations.html"
@@ -314,6 +320,7 @@ class ReservationDetailView(LoginRequiredMixin, DetailView):
         context["can_confirm"] = (
             self.request.user.is_staff_member and reservation.status == "pending"
         )
+        context['restaurant_info'] = RestaurantInfo.objects.first()
         return context
 
     def post(self, request, *args, **kwargs):
@@ -406,8 +413,13 @@ class CancelReservationView(LoginRequiredMixin, View):
 
         return redirect("reservations:my_reservations")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['restaurant_info'] = RestaurantInfo.objects.first()
+        return context
 
-class ReservationCalendarView(LoginRequiredMixin, TemplateView):
+
+class ReservationCalendarView(LoginRequiredMixin, BaseView):
     """Календарь бронирований."""
 
     template_name = "reservations/calendar.html"
@@ -506,7 +518,7 @@ class ReservationCalendarView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class NotificationsView(LoginRequiredMixin, TemplateView):
+class NotificationsView(LoginRequiredMixin, BaseView):
     """Страница уведомлений."""
 
     template_name = "reservations/notifications.html"

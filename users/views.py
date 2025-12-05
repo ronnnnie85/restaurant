@@ -5,6 +5,8 @@ from django.contrib import messages
 from django.views.generic import CreateView, UpdateView, TemplateView, FormView
 from django.urls import reverse_lazy
 from django.core.paginator import Paginator
+
+from restaurant.models import RestaurantInfo
 from .models import UserProfile, ContactMessage
 from .forms import (
     CustomUserCreationForm,
@@ -30,6 +32,11 @@ class RegisterView(CreateView):
         messages.success(self.request, "Регистрация прошла успешно!")
         return response
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['restaurant_info'] = RestaurantInfo.objects.first()
+        return context
+
 
 class ProfileView(LoginRequiredMixin, UpdateView):
     """Просмотр и редактирование профиля пользователя"""
@@ -48,6 +55,7 @@ class ProfileView(LoginRequiredMixin, UpdateView):
         """Добавление формы пользователя в контекст"""
         context = super().get_context_data(**kwargs)
         context["user_form"] = UserProfileForm(instance=self.request.user)
+        context['restaurant_info'] = RestaurantInfo.objects.first()
         return context
 
     def form_valid(self, form):
@@ -81,6 +89,11 @@ class ChangePasswordView(LoginRequiredMixin, FormView):
         messages.success(self.request, "Пароль успешно изменен!")
         return super().form_valid(form)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['restaurant_info'] = RestaurantInfo.objects.first()
+        return context
+
 
 class ContactView(CreateView):
     """Форма для отправки контактного сообщения"""
@@ -102,6 +115,11 @@ class ContactView(CreateView):
         )
         return super().form_valid(form)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['restaurant_info'] = RestaurantInfo.objects.first()
+        return context
+
 
 class UserReservationsView(LoginRequiredMixin, TemplateView):
     """Просмотр всех бронирований пользователя"""
@@ -121,6 +139,7 @@ class UserReservationsView(LoginRequiredMixin, TemplateView):
 
         context["page_obj"] = page_obj
         context["reservations"] = page_obj.object_list
+        context['restaurant_info'] = RestaurantInfo.objects.first()
         return context
 
 
@@ -149,7 +168,7 @@ class UserDashboardView(LoginRequiredMixin, TemplateView):
                 ).count(),
             }
         )
-
+        context['restaurant_info'] = RestaurantInfo.objects.first()
         return context
 
 
@@ -170,6 +189,7 @@ class ProfileUpdateView(LoginRequiredMixin, TemplateView):
                 "profile_form": UserProfileExtraForm(instance=profile),
             }
         )
+        context['restaurant_info'] = RestaurantInfo.objects.first()
         return context
 
     def post(self, request, *args, **kwargs):

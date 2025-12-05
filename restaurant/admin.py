@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import RestaurantInfo, Table, MenuCategory, MenuItem
+from .models import RestaurantInfo, Table, MenuCategory, MenuItem, AboutPageContent
 
 
 @admin.register(RestaurantInfo)
@@ -80,3 +80,21 @@ class MenuItemAdmin(admin.ModelAdmin):
         return "Нет изображения"
 
     image_preview.short_description = "Превью"
+
+
+@admin.register(AboutPageContent)
+class AboutPageContentAdmin(admin.ModelAdmin):
+    """Админский интерфейс для контента страницы 'О ресторане'."""
+
+    list_display = ('history_title', 'mission_title', 'team_title', 'updated_at')
+    list_filter = ('updated_at',)  # Добавляем фильтрацию по дате обновления
+    search_fields = ('history_title', 'mission_title', 'team_title', 'history_text', 'mission_text', 'team_text')  # Поиск по этим полям
+    readonly_fields = ('created_at', 'updated_at')  # Только для чтения даты создания и обновления
+
+    def has_add_permission(self, request):
+        """Разрешаем создать только одну запись"""
+        return not AboutPageContent.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        """Запрещаем удаление записи"""
+        return False

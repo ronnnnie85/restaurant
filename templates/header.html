@@ -21,6 +21,13 @@
                     </li>
 
                     <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                           href="{% url 'restaurant:about' %}">
+                            <i class="bi bi-info-circle me-1"></i>О ресторане
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'menu' %}active{% endif %}"
                            href="{% url 'restaurant:menu' %}">
                             <i class="bi bi-menu-button-wide me-1"></i>Меню

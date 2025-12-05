@@ -1,7 +1,6 @@
 from django.core.management.base import BaseCommand
-from restaurant.models import RestaurantInfo, Table, MenuCategory, MenuItem
+from restaurant.models import RestaurantInfo, Table, MenuCategory, MenuItem, AboutPageContent
 from users.models import User
-
 
 class Command(BaseCommand):
     help = "Создает начальные данные для ресторана"
@@ -13,11 +12,31 @@ class Command(BaseCommand):
         if not RestaurantInfo.objects.exists():
             RestaurantInfo.objects.create(
                 name='Ресторан "Гурман"',
-                description="Лучший ресторан в городе",
+                description=(
+                    'Ресторан "Гурман" — это уникальное сочетание элегантной атмосферы, '
+                    "изысканной кухни и безупречного сервиса. Наши шеф-повара создают "
+                    "настоящие произведения искусства из свежих продуктов. "
+                    "Искусство вкуса и гастрономических наслаждений. "
+                    "Мы создаем незабываемые моменты для наших гостей."
+                ),
                 address="г. Москва, ул. Тверская, д. 10",
                 phone="+7 (495) 123-45-67",
                 email="info@gourmet.ru",
                 opening_hours="12:00 - 23:00",
+                hero_title="Искусство вкуса в каждом блюде",
+                hero_subtitle=(
+                    'Ресторан "Гурман" — это место, где встречаются традиции и '
+                    "инновации, создавая неповторимую гастрономическую симфонию."
+                ),
+                about_title="О нашем ресторане",
+                feature_1_title="Свежие ингредиенты",
+                feature_1_text="Только отборные продукты от проверенных поставщиков",
+                feature_2_title="Авторские коктейли",
+                feature_2_text="Уникальные напитки от нашего бармена",
+                feature_3_title="Живая музыка",
+                feature_3_text="По пятницам и субботам выступают музыканты",
+                feature_4_title="Особые события",
+                feature_4_text="Организация банкетов и торжеств",
             )
             self.stdout.write(self.style.SUCCESS("Информация о ресторане создана"))
 
@@ -85,18 +104,16 @@ class Command(BaseCommand):
 
                 # Создаем блюда для каждой категории
                 if category.name == "Закуски":
-                    item = MenuItem.objects.create(
+                    MenuItem.objects.create(
                         name="Брускетта с томатами",
                         category=category,
                         description="Хрустящий хлеб с томатами",
                         price=450,
                         weight="150г",
                     )
-                    # Здесь можно добавить загрузку реального изображения
-                    # item.image.save('bruschetta.jpg', File(open('/path/to/image.jpg', 'rb')))
 
                 elif category.name == "Основные блюда":
-                    item = MenuItem.objects.create(
+                    MenuItem.objects.create(
                         name="Стейк Рибай",
                         category=category,
                         description="Говяжий стейк",
@@ -105,7 +122,7 @@ class Command(BaseCommand):
                     )
 
                 elif category.name == "Десерты":
-                    item = MenuItem.objects.create(
+                    MenuItem.objects.create(
                         name="Тирамису",
                         category=category,
                         description="Итальянский десерт",
@@ -114,7 +131,7 @@ class Command(BaseCommand):
                     )
 
                 elif category.name == "Напитки":
-                    item = MenuItem.objects.create(
+                    MenuItem.objects.create(
                         name="Домашний лимонад",
                         category=category,
                         description="Лимонад с мятой",
@@ -123,6 +140,31 @@ class Command(BaseCommand):
                     )
 
             self.stdout.write(self.style.SUCCESS("Меню создано"))
+
+        # Создаем контент страницы 'О ресторане', если его нет
+        if not AboutPageContent.objects.exists():
+            AboutPageContent.objects.create(
+                history_title="История ресторана",
+                history_text=(
+                    "Ресторан 'Гурман' был основан в 2010 году и с тех пор стал "
+                    "символом высокой кухни и качественного сервиса. Мы открыли "
+                    "наш ресторан, чтобы создать уникальное место, где каждый гость "
+                    "может насладиться гастрономическими произведениями искусства."
+                ),
+                mission_title="Миссия и ценности",
+                mission_text=(
+                    "Наша миссия — это создание непревзойденного опыта для наших гостей, "
+                    "объединяя традиции с инновациями в гастрономии. Мы ценим качество, "
+                    "свежесть и внимание к каждому гостю."
+                ),
+                team_title="Наша команда",
+                team_text=(
+                    "В команде 'Гурмана' работают профессионалы своего дела, от шеф-поваров до "
+                    "обслуживающего персонала. Мы стремимся предоставить лучшие услуги, и каждый "
+                    "наш сотрудник — это важная часть нашего успеха."
+                ),
+            )
+            self.stdout.write(self.style.SUCCESS("Контент страницы 'О ресторане' создан"))
 
         # Создаем суперпользователя
         if not User.objects.filter(is_superuser=True).exists():

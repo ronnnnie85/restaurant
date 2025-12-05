@@ -12,4 +12,5 @@ urlpatterns = [
     path("tables/", views.TablesView.as_view(), name="tables"),
     path("availability/", views.TableAvailabilityView.as_view(), name="availability"),
     path("menu/", views.MenuView.as_view(), name="menu"),
+    path('about/', views.AboutPageView.as_view(), name='about'),
 ]
