@@ -6,15 +6,20 @@ from .models import RestaurantInfo, Table, MenuCategory, MenuItem
 
 @admin.register(RestaurantInfo)
 class RestaurantInfoAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели RestaurantInfo"""
+
     list_display = ("name", "phone", "email", "updated_at")
     readonly_fields = ("created_at", "updated_at")
 
     def has_add_permission(self, request):
+        """Ограничивает создание новых записей только до первого объекта"""
         return not RestaurantInfo.objects.exists()
 
 
 @admin.register(Table)
 class TableAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели Table"""
+
     list_display = (
         "number",
         "capacity",
@@ -29,6 +34,8 @@ class TableAdmin(admin.ModelAdmin):
 
 @admin.register(MenuCategory)
 class MenuCategoryAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели MenuCategory"""
+
     list_display = ("name", "order", "is_active")
     list_filter = ("is_active",)
     search_fields = ("name",)
@@ -37,6 +44,8 @@ class MenuCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(MenuItem)
 class MenuItemAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели MenuItem"""
+
     list_display = ("name", "category", "price", "is_available", "order", "has_image")
     list_filter = ("category", "is_available")
     search_fields = ("name", "description")
@@ -56,12 +65,14 @@ class MenuItemAdmin(admin.ModelAdmin):
     )
 
     def has_image(self, obj):
+        """Проверка наличия изображения у элемента меню"""
         return bool(obj.image)
 
     has_image.boolean = True
     has_image.short_description = "Есть фото"
 
     def image_preview(self, obj):
+        """Предварительный просмотр изображения элемента меню"""
         if obj.image:
             return format_html(
                 '<img src="{}" width="150" height="150" />', obj.image.url

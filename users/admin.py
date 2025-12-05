@@ -6,6 +6,8 @@ from .models import User, UserProfile, ContactMessage
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
+    """Кастомный админский интерфейс для модели User"""
+
     list_display = (
         "username",
         "email",
@@ -75,14 +77,16 @@ class CustomUserAdmin(UserAdmin):
     readonly_fields = ("created_at", "updated_at", "last_login", "date_joined")
 
     def save_model(self, request, obj, form, change):
+        """Сохранение модели пользователя и создание профиля для нового пользователя"""
         super().save_model(request, obj, form, change)
-        # Создаем профиль для нового пользователя
         if not change:
             UserProfile.objects.get_or_create(user=obj)
 
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели UserProfile"""
+
     list_display = ("user", "city", "newsletter_subscription", "sms_notifications")
     list_filter = ("newsletter_subscription", "sms_notifications", "city")
     search_fields = ("user__username", "user__email", "address", "city")
@@ -91,6 +95,8 @@ class UserProfileAdmin(admin.ModelAdmin):
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
+    """Админский интерфейс для модели ContactMessage"""
+
     list_display = ("name", "email", "subject", "created_at", "is_read", "is_responded")
     list_filter = ("is_read", "is_responded", "created_at")
     search_fields = ("name", "email", "subject", "message")

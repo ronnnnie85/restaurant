@@ -7,9 +7,12 @@ from .forms import TableSearchForm
 
 
 class HomeView(TemplateView):
+    """Главная страница ресторана, отображает информацию о ресторане, категориях меню, столах и популярных блюдах"""
+
     template_name = "restaurant/home.html"
 
     def get_context_data(self, **kwargs):
+        """Добавление контекста для главной страницы"""
         context = super().get_context_data(**kwargs)
 
         # Информация о ресторане с fallback
@@ -35,11 +38,10 @@ class HomeView(TemplateView):
             tables = []
 
         # 🔥 Популярные блюда на главной:
-        # только доступные блюда с КАРТИНКОЙ, как на странице меню
         featured_items = (
             MenuItem.objects.filter(is_available=True, image__isnull=False)
             .select_related("category")
-            .order_by("?")[:6]  # случайные 6, в шаблоне всё равно берётся slice ":3"
+            .order_by("?")[:6]  # случайные 6
         )
 
         context["restaurant_info"] = restaurant_info
@@ -50,23 +52,30 @@ class HomeView(TemplateView):
 
 
 class TablesView(ListView):
+    """Страница с доступными столами ресторана"""
+
     model = Table
     template_name = "restaurant/tables.html"
     context_object_name = "tables"
 
     def get_queryset(self):
+        """Возвращает список активных столов, отсортированных по зоне и номеру"""
         return Table.objects.filter(is_active=True).order_by("zone", "number")
 
     def get_context_data(self, **kwargs):
+        """Добавляет форму поиска столов в контекст"""
         context = super().get_context_data(**kwargs)
         context["search_form"] = TableSearchForm()
         return context
 
 
 class TableAvailabilityView(TemplateView):
+    """Страница для проверки доступности столов по выбранной дате, времени и количеству гостей"""
+
     template_name = "restaurant/availability.html"
 
     def get_context_data(self, **kwargs):
+        """Добавление контекста с доступными столами, выбранной датой и временем"""
         context = super().get_context_data(**kwargs)
 
         date_str = self.request.GET.get("date")
@@ -138,9 +147,12 @@ class TableAvailabilityView(TemplateView):
 
 
 class MenuView(TemplateView):
+    """Страница меню ресторана с категориями и популярными блюдами"""
+
     template_name = "restaurant/menu.html"
 
     def get_context_data(self, **kwargs):
+        """Добавление контекста с категориями и блюдами меню"""
         context = super().get_context_data(**kwargs)
 
         categories = (
