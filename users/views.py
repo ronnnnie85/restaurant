@@ -16,11 +16,14 @@ from .forms import (
 
 
 class RegisterView(CreateView):
+    """Форма регистрации нового пользователя"""
+
     form_class = CustomUserCreationForm
     template_name = "users/register.html"
     success_url = reverse_lazy("users:profile_view")
 
     def form_valid(self, form):
+        """Обрабатывает успешную форму регистрации, вход пользователя и сообщение об успехе"""
         response = super().form_valid(form)
         user = form.instance
         login(self.request, user)
@@ -29,21 +32,26 @@ class RegisterView(CreateView):
 
 
 class ProfileView(LoginRequiredMixin, UpdateView):
+    """Просмотр и редактирование профиля пользователя"""
+
     model = UserProfile
     form_class = UserProfileExtraForm
     template_name = "users/profile.html"
     success_url = reverse_lazy("users:profile_view")
 
     def get_object(self):
+        """Получение профиля пользователя, создание нового если не существует"""
         profile, created = UserProfile.objects.get_or_create(user=self.request.user)
         return profile
 
     def get_context_data(self, **kwargs):
+        """Добавление формы пользователя в контекст"""
         context = super().get_context_data(**kwargs)
         context["user_form"] = UserProfileForm(instance=self.request.user)
         return context
 
     def form_valid(self, form):
+        """Обработка успешного обновления профиля пользователя"""
         user_form = UserProfileForm(
             self.request.POST, self.request.FILES, instance=self.request.user
         )
@@ -54,16 +62,20 @@ class ProfileView(LoginRequiredMixin, UpdateView):
 
 
 class ChangePasswordView(LoginRequiredMixin, FormView):
+    """Форма для изменения пароля пользователя"""
+
     template_name = "users/change_password.html"
     form_class = PasswordChangeCustomForm
     success_url = reverse_lazy("users:profile_view")
 
     def get_form_kwargs(self):
+        """Добавление пользователя в параметры формы"""
         kwargs = super().get_form_kwargs()
         kwargs["user"] = self.request.user
         return kwargs
 
     def form_valid(self, form):
+        """Обработка успешного изменения пароля"""
         user = form.save()
         update_session_auth_hash(self.request, user)
         messages.success(self.request, "Пароль успешно изменен!")
@@ -71,12 +83,15 @@ class ChangePasswordView(LoginRequiredMixin, FormView):
 
 
 class ContactView(CreateView):
+    """Форма для отправки контактного сообщения"""
+
     model = ContactMessage
     form_class = ContactForm
     template_name = "users/contact.html"
     success_url = reverse_lazy("users:contact")
 
     def form_valid(self, form):
+        """Обработка успешной отправки контактного сообщения"""
         contact_message = form.save(commit=False)
         contact_message.ip_address = self.request.META.get("REMOTE_ADDR")
         contact_message.user_agent = self.request.META.get("HTTP_USER_AGENT")
@@ -89,9 +104,12 @@ class ContactView(CreateView):
 
 
 class UserReservationsView(LoginRequiredMixin, TemplateView):
+    """Просмотр всех бронирований пользователя"""
+
     template_name = "reservations/my_reservations.html"
 
     def get_context_data(self, **kwargs):
+        """Добавление списка бронирований в контекст"""
         context = super().get_context_data(**kwargs)
         user_reservations = self.request.user.reservations.all().order_by(
             "-reservation_datetime"
@@ -107,9 +125,12 @@ class UserReservationsView(LoginRequiredMixin, TemplateView):
 
 
 class UserDashboardView(LoginRequiredMixin, TemplateView):
+    """Панель управления пользователя с общей информацией"""
+
     template_name = "users/dashboard.html"
 
     def get_context_data(self, **kwargs):
+        """Добавление информации о пользователе в контекст"""
         context = super().get_context_data(**kwargs)
         user = self.request.user
 
@@ -133,11 +154,12 @@ class UserDashboardView(LoginRequiredMixin, TemplateView):
 
 
 class ProfileUpdateView(LoginRequiredMixin, TemplateView):
-    """Для отображения двух форм в одном шаблоне"""
+    """Форма для отображения и редактирования профиля и дополнительной информации"""
 
     template_name = "users/profile_update.html"
 
     def get_context_data(self, **kwargs):
+        """Добавление форм профиля и дополнительной информации в контекст"""
         context = super().get_context_data(**kwargs)
         user = self.request.user
         profile, created = UserProfile.objects.get_or_create(user=user)
@@ -151,6 +173,7 @@ class ProfileUpdateView(LoginRequiredMixin, TemplateView):
         return context
 
     def post(self, request, *args, **kwargs):
+        """Обработка отправки формы обновления профиля"""
         user = self.request.user
         profile, created = UserProfile.objects.get_or_create(user=user)
 

@@ -7,9 +7,7 @@ class UserManager(BaseUserManager):
     """Кастомный менеджер для модели User"""
 
     def create_user(self, email, username, password=None, **extra_fields):
-        """
-        Создает и сохраняет пользователя с email, username и паролем
-        """
+        """Создает и сохраняет пользователя с email, username и паролем."""
         if not email:
             raise ValueError(_("Email обязателен для заполнения"))
         if not username:
@@ -22,9 +20,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, username, password=None, **extra_fields):
-        """
-        Создает и сохраняет суперпользователя
-        """
+        """Создает и сохраняет суперпользователя."""
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
@@ -106,13 +102,14 @@ class ContactMessageManager(models.Manager):
 
 
 class User(AbstractUser):
+    """Модель пользователя с кастомными полями и методами"""
+
     ROLE_CHOICES = [
         ("customer", _("Клиент")),
         ("staff", _("Персонал")),
         ("admin", _("Администратор")),
     ]
 
-    # Указываем, что email является обязательным и уникальным
     email = models.EmailField(
         unique=True,
         blank=False,
@@ -168,10 +165,8 @@ class User(AbstractUser):
         help_text="Укажите дату изменения",
     )
 
-    # Используем кастомный менеджер
     objects = UserManager()
 
-    # Определяем USERNAME_FIELD и REQUIRED_FIELDS
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
 
@@ -186,14 +181,17 @@ class User(AbstractUser):
         ]
 
     def __str__(self):
+        """Строковое представление пользователя"""
         return f"{self.username} ({self.get_role_display()})"
 
     @property
     def is_staff_member(self):
+        """Проверка, является ли пользователь сотрудником"""
         return self.role in ["staff", "admin"]
 
     @property
     def is_customer(self):
+        """Проверка, является ли пользователь клиентом"""
         return self.role == "customer"
 
     def get_full_name_or_username(self):
@@ -209,6 +207,8 @@ class User(AbstractUser):
 
 
 class UserProfile(models.Model):
+    """Профиль пользователя, содержащий дополнительную информацию"""
+
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
@@ -243,10 +243,13 @@ class UserProfile(models.Model):
         verbose_name_plural = _("Профили пользователей")
 
     def __str__(self):
+        """Строковое представление профиля пользователя"""
         return f"Профиль {self.user.username}"
 
 
 class ContactMessage(models.Model):
+    """Модель контактного сообщения от пользователя"""
+
     name = models.CharField(
         max_length=100,
         verbose_name="Имя",
@@ -290,7 +293,6 @@ class ContactMessage(models.Model):
         verbose_name="Отвечено",
     )
 
-    # Кастомный менеджер
     objects = ContactMessageManager()
 
     class Meta:
@@ -304,6 +306,7 @@ class ContactMessage(models.Model):
         ]
 
     def __str__(self):
+        """Строковое представление контактного сообщения"""
         return f"{self.name}: {self.subject}"
 
     def mark_as_read(self):

@@ -5,6 +5,8 @@ from .models import User, UserProfile, ContactMessage
 
 
 class CustomUserCreationForm(UserCreationForm):
+    """Форма для создания пользователя с кастомными полями"""
+
     email = forms.EmailField(
         required=True,
         widget=forms.EmailInput(
@@ -29,6 +31,7 @@ class CustomUserCreationForm(UserCreationForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Инициализация формы с кастомными виджетами для паролей"""
         super().__init__(*args, **kwargs)
         self.fields["password1"].widget = forms.PasswordInput(
             attrs={"class": "form-control", "placeholder": "Пароль"}
@@ -38,6 +41,7 @@ class CustomUserCreationForm(UserCreationForm):
         )
 
     def save(self, commit=True):
+        """Сохраняет пользователя и создает профиль пользователя"""
         user = super().save(commit=False)
         if commit:
             user.save()
@@ -47,6 +51,8 @@ class CustomUserCreationForm(UserCreationForm):
 
 
 class CustomUserChangeForm(UserChangeForm):
+    """Форма для изменения информации о пользователе"""
+
     class Meta:
         model = User
         fields = (
@@ -62,6 +68,8 @@ class CustomUserChangeForm(UserChangeForm):
 
 
 class UserProfileForm(forms.ModelForm):
+    """Форма для редактирования профиля пользователя"""
+
     class Meta:
         model = User
         fields = (
@@ -93,6 +101,8 @@ class UserProfileForm(forms.ModelForm):
 
 
 class UserProfileExtraForm(forms.ModelForm):
+    """Форма для дополнительной информации о пользователе"""
+
     class Meta:
         model = UserProfile
         fields = (
@@ -125,6 +135,8 @@ class UserProfileExtraForm(forms.ModelForm):
 
 
 class ContactForm(forms.ModelForm):
+    """Форма для отправки контактного сообщения"""
+
     class Meta:
         model = ContactMessage
         fields = ("name", "email", "phone", "subject", "message")
@@ -152,6 +164,8 @@ class ContactForm(forms.ModelForm):
 
 
 class PasswordChangeCustomForm(forms.Form):
+    """Форма для изменения пароля пользователя"""
+
     old_password = forms.CharField(
         label="Старый пароль",
         widget=forms.PasswordInput(attrs={"class": "form-control"}),
@@ -170,16 +184,19 @@ class PasswordChangeCustomForm(forms.Form):
     )
 
     def __init__(self, user, *args, **kwargs):
+        """Инициализация формы с доступом к текущему пользователю"""
         self.user = user
         super().__init__(*args, **kwargs)
 
     def clean_old_password(self):
+        """Проверка старого пароля на корректность"""
         old_password = self.cleaned_data.get("old_password")
         if not self.user.check_password(old_password):
             raise forms.ValidationError("Старый пароль введен неверно.")
         return old_password
 
     def clean(self):
+        """Проверка совпадения новых паролей"""
         cleaned_data = super().clean()
         password1 = cleaned_data.get("new_password1")
         password2 = cleaned_data.get("new_password2")
@@ -190,6 +207,7 @@ class PasswordChangeCustomForm(forms.Form):
         return cleaned_data
 
     def save(self, commit=True):
+        """Сохраняет новый пароль для пользователя"""
         password = self.cleaned_data["new_password1"]
         self.user.set_password(password)
         if commit:

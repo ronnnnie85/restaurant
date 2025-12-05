@@ -77,7 +77,7 @@ class CustomUserAdmin(UserAdmin):
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
         # Создаем профиль для нового пользователя
-        if not change:  # Новый пользователь
+        if not change:
             UserProfile.objects.get_or_create(user=obj)
 
 
